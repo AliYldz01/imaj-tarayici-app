@@ -43,6 +43,9 @@ self.onmessage = async (ev) => {
     } else if (fn === "stl") {
       const r = api.stl(JSON.stringify(args.drawing), JSON.stringify(args.model3d || null), JSON.stringify(args.meta), args.stl || null);
       out = r.toJs ? r.toJs().slice() : r; if (r.destroy) r.destroy();
+    } else if (fn === "report") {
+      const r = api.report(args.photo, args.overlay || null, JSON.stringify(args.result), JSON.stringify(args.meta), JSON.stringify(args.info));
+      out = r.toJs ? r.toJs().slice() : r; if (r.destroy) r.destroy();
     } else if (fn === "export") {
       out = api.export(JSON.stringify(args.drawing), args.fmt);
     }
