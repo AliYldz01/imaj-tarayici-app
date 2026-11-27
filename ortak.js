@@ -59,14 +59,18 @@
       // (px,py) çember merkezi/nokta (dünya), (dx,dy) dışa yön; ekranda y aşağı -> -y
       const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
       const w = Math.max(...lines.map(tw)) + 8 * u, h = lines.length * fs * 1.25 + 4 * u;
-      let k = 0, tx, ty, b;
-      do {
-        const d = r0 + (22 + 14 * k) * u;
-        tx = px + dx * d; ty = py + dy * d;
-        const right = dx >= -0.2;
-        b = { x: right ? tx + 6 * u : tx - 6 * u - w, y: -ty - h / 2, w, h, right };
-        k++;
-      } while (hit(b) && k < 12);
+      const a0 = Math.atan2(dy, dx);
+      let tx, ty, b, best = null;
+      outer: for (const k of [0, 1, 2, 3]) {
+        for (const da of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, Math.PI]) {
+          const ux = Math.cos(a0 + da), uy = Math.sin(a0 + da), d = r0 + (22 + 16 * k) * u;
+          const X = px + ux * d, Y = py + uy * d, right = ux >= -0.2;
+          const c = { x: right ? X + 6 * u : X - 6 * u - w, y: -Y - h / 2, w, h, right, ux, uy };
+          if (!hit(c)) { best = { X, Y, c, ux, uy }; break outer; }
+          if (!best) best = { X, Y, c, ux, uy };
+        }
+      }
+      tx = best.X; ty = best.Y; b = best.c; dx = best.ux; dy = best.uy;
       boxes.push(b);
       const sx = px + dx * r0, sy = py + dy * r0, ex = b.right ? b.x - 2 * u : b.x + w + 2 * u;
       g += `<path d="M${sx} ${-sy}L${tx} ${-ty}L${ex} ${-ty}" fill="none" stroke="${lc}" stroke-width="${u}"/><circle cx="${sx}" cy="${-sy}" r="${1.8 * u}" fill="${lc}"/>`;
@@ -76,6 +80,7 @@
     };
     // dış ölçü okları için yer ayır (üst ve sol)
     boxes.push({ x: x0 - 1e3, y: -y1 - 60 * u, w: 2e3 + x1 - x0, h: 40 * u });
+    boxes.push({ x: x0 - 40 * u, y: -y1 - 4 * u, w: 38 * u, h: y1 - y0 + 8 * u });  // sol dikey ölçü şeridi
     (A.holes || []).forEach((hg) => {
       if (hg.pcd) {
         const [pcx, pcy] = hg.pcd.c, R = hg.pcd.D / 2;
@@ -207,6 +212,85 @@
   };
   W.kumpasOku = (root) => [...root.querySelectorAll('input[data-k]')].map((i) => ({ k: i.dataset.k, shown: +i.dataset.v, real: parseFloat((i.value || '').replace(',', '.')) })).filter((x) => x.real > 0);
 
+
+  // ---------- K5: ilk kullanım turu (4 ekran) + demo
+  const kagit = (inner, rot) => {
+    let m = '';
+    for (let i = 0; i < 9; i++) m += `<rect x="${44 + i * 18}" y="22" width="9" height="9"/><rect x="${44 + i * 18}" y="119" width="9" height="9"/>`;
+    for (let j = 1; j < 5; j++) m += `<rect x="44" y="${22 + j * 19.4}" width="9" height="9"/><rect x="188" y="${22 + j * 19.4}" width="9" height="9"/>`;
+    return `<g transform="rotate(${rot || 0} 120 75)"><rect x="36" y="14" width="168" height="122" rx="4" fill="#f4f4f2"/><g fill="#1c2026">${m}</g>${inner || ''}</g>`;
+  };
+  const parca = '<circle cx="98" cy="75" r="30" fill="#ff6a2b"/><circle cx="98" cy="75" r="10" fill="#f4f4f2"/>' +
+    [0, 60, 120, 180, 240, 300].map((a) => `<circle cx="${98 + 21 * Math.cos(a * Math.PI / 180)}" cy="${75 + 21 * Math.sin(a * Math.PI / 180)}" r="3" fill="#f4f4f2"/>`).join('') +
+    '<rect x="138" y="54" width="40" height="42" rx="5" fill="#ff6a2b"/><circle cx="158" cy="75" r="8" fill="#f4f4f2"/>';
+  const TUR = [
+    { t: 'Çerçeveyi hazırlayın', p: 'Çerçeveyi A4 kağıda <b>%100 (gerçek boyut)</b> basın ya da lazerde saçtan kesin. Bir kez yapılır; köşedeki 100 mm çizgisini cetvelle kontrol edin.',
+      s: kagit('<g transform="translate(150 96)"><rect x="0" y="0" width="44" height="30" rx="5" fill="#2b3440"/><rect x="8" y="-10" width="28" height="12" fill="#f4f4f2"/><circle cx="36" cy="9" r="3" fill="#43d17a"/></g>', -4), b: 'frame', bt: 'Çerçeveyi indir' },
+    { t: 'Parçayı ortaya koyun', p: 'Parçayı çerçevenin içine, kenarlardaki işaretlere değmeden koyun. Parlak (galvaniz, krom) parçalar için <b>koyu zeminli</b> çerçeveyi kullanın.',
+      s: kagit(parca, -4) },
+    { t: 'Tam üstten çekin', p: '<b>FOTOĞRAF ÇEK</b>’e basın. Asistan bulduğu işaretleri yeşil halkayla gösterir; eksik kenar, parlama ya da bulanıklık varsa söyler. Hazır olunca <b>siz</b> çekersiniz.',
+      s: kagit(parca, -4) + '<g fill="none" stroke="#43d17a" stroke-width="2.4">' + [[48, 26], [192, 26], [48, 124], [192, 124], [120, 26], [120, 124]].map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="8"/>`).join('') + '</g><rect x="22" y="4" width="196" height="142" rx="14" fill="none" stroke="#9aa7b5" stroke-width="3" stroke-dasharray="10 6"/>' },
+    { t: 'Kontrol edin, kesime gönderin', p: 'Yeşil <b>KESİME HAZIR</b> görünce <b>Kesime gönder</b>’e basın. Bir ölçü şüpheliyse çizimde deliğe dokunup kumpas değerini yazın; program ölçeği düzeltir.',
+      s: '<rect x="20" y="10" width="200" height="130" rx="10" fill="#0b0e12"/><g transform="translate(14 8)">' + parca.replace(/#f4f4f2/g, '#0b0e12').replace(/fill="#ff6a2b"/g, 'fill="#ff6a2b33" stroke="#ff6a2b" stroke-width="2"') + '</g><path d="M82 30h96" stroke="#e8edf3" stroke-width="1.5"/><text x="130" y="25" fill="#e8edf3" font-size="10" font-weight="700" text-anchor="middle">150,00 mm</text><rect x="46" y="116" width="148" height="18" rx="9" fill="#43d17a22" stroke="#43d17a"/><text x="120" y="129" fill="#43d17a" font-size="10" font-weight="800" text-anchor="middle">● KESİME HAZIR</text>' },
+  ];
+  W.turAc = (o) => {
+    o = o || {};
+    let i = 0;
+    const el = document.createElement('div');
+    el.className = 'tur';
+    const ciz = () => {
+      const T = TUR[i], son = i === TUR.length - 1;
+      el.innerHTML = `<div class="tur-in"><div class="tur-g"><svg viewBox="0 0 240 150">${T.s}</svg></div><div class="tur-n">${TUR.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>` +
+        `<small class="tur-a">ADIM ${i + 1} / ${TUR.length}</small><h3>${T.t}</h3><p>${T.p}</p>` +
+        (T.b && o[T.b] ? `<button class="btn" data-a="x">${W.ic('download', 16)} ${T.bt}</button>` : '') +
+        (son && o.demo ? `<button class="btn" data-a="demo" style="width:100%;justify-content:center">${W.ic('sparkle', 16)} Önce demo ile deneyin (çerçeve gerekmez)</button>` : '') +
+        `<div class="tur-b"><button class="btn" data-a="gec">${son ? 'Kapat' : 'Geç'}</button>` +
+        `<button class="btn pri" data-a="ileri">${son ? 'Başla' : 'İleri'}</button></div></div>`;
+    };
+    const kapat = () => { el.remove(); try { localStorage.setItem('tur1', '1'); } catch (_) {} };
+    el.onclick = (e) => {
+      const a = e.target.closest('[data-a]'); if (!a) { if (e.target === el) kapat(); return; }
+      const k = a.dataset.a;
+      if (k === 'ileri') { if (i < TUR.length - 1) { i++; ciz(); } else kapat(); }
+      else if (k === 'gec') kapat();
+      else if (k === 'demo') { kapat(); o.demo(); }
+      else if (k === 'x') { kapat(); o[TUR[i].b](); }
+    };
+    ciz(); document.body.appendChild(el);
+  };
+  W.turIlk = (o) => { let d = '1'; try { d = localStorage.getItem('tur1'); } catch (_) {} if (!d) W.turAc(o); };
+
+  // ---------- K6: akıllı arşiv — müşteri klasörleri, malzeme/kalınlık süzgeci, tekrar kes
+  W.ARF = { mus: '', mal: '', kal: '', grup: true };
+  const tr = (x) => String(x ?? '').toLocaleLowerCase('tr');
+  W.arsivFiltre = (rows, esc) => {
+    const uniq = (f) => [...new Set(rows.map(f).filter((v) => v !== '' && v != null))].sort((a, b) => (typeof a === 'number' ? a - b : String(a).localeCompare(String(b), 'tr')));
+    const sel = (k, lab, vals, fmt) => `<select data-arf="${k}" onchange="ARF.${k}=this.value;renderList()"><option value="">${lab}</option>${vals.map((v) => `<option value="${esc(v)}"${String(W.ARF[k]) === String(v) ? ' selected' : ''}>${esc(fmt ? fmt(v) : v)}</option>`).join('')}</select>`;
+    const mus = uniq((r) => r.customer), mal = uniq((r) => r.material), kal = uniq((r) => (r.thickness ? +r.thickness : ''));
+    if (!mus.length && !mal.length && kal.length < 2) return '';
+    return `<div class="arf">${mus.length ? sel('mus', 'Tüm müşteriler', mus) : ''}${mal.length ? sel('mal', 'Tüm malzemeler', mal) : ''}${kal.length ? sel('kal', 'Tüm kalınlıklar', kal, (v) => String(v).replace('.', ',') + ' mm') : ''}` +
+      `<label class="arf-g"><input type="checkbox"${W.ARF.grup ? ' checked' : ''} onchange="ARF.grup=this.checked;renderList()"> Müşteriye göre</label></div>`;
+  };
+  W.arsivSuz = (rows, q) => {
+    q = tr(q);
+    const F = W.ARF;
+    const out = rows.filter((r) => (!q || tr([r.name, r.customer, r.material, r.note].join(' ')).includes(q)) &&
+      (!F.mus || r.customer === F.mus) && (!F.mal || r.material === F.mal) && (!F.kal || +r.thickness === +F.kal));
+    if (!F.grup) return [{ g: null, items: out }];
+    const G = new Map();
+    out.forEach((r) => { const k = r.customer || ''; if (!G.has(k)) G.set(k, []); G.get(k).push(r); });
+    return [...G.entries()].sort((a, b) => (a[0] === '') - (b[0] === '') || a[0].localeCompare(b[0], 'tr')).map(([g, items]) => ({ g: g || 'Müşterisiz', items }));
+  };
+  W.arsivGrupBas = (g, n) => g ? `<div class="arg">${W.ic('folder', 15)}<b>${g}</b><small>${n} parça</small></div>` : '';
+  W.kesimRozet = (K) => (K && K.length ? `<span class="chip ks">${K.length}× kesildi</span>` : '');
+  W.kesimKart = (meta, L, esc) => {
+    const K = meta.kesimler || [];
+    if (!K.length) return '';
+    const s = K[K.length - 1], d = new Date(s.t);
+    const top = K.reduce((a, k) => a + (+k.qty || 0), 0);
+    return `<div class="kesk">${W.ic('clock', 16)}<div><b>${K.length} kez kesime gönderildi</b><small>son: ${d.toLocaleDateString(L)} · ${s.qty || 1} adet · toplam ${top} adet</small></div><button class="btn sm pri" onclick="tekrarKes()">${W.ic('rotate', 15)} Tekrar kes</button></div>`;
+  };
+
   // ortak stiller
   const css = `.ic{vertical-align:-3px;flex:none}
 .conf{border-radius:14px;border:1px solid;margin:4px 0 12px;overflow:hidden}
@@ -282,6 +366,17 @@ html[data-tema=acik] .sheet,html[data-tema=acik] .modal{background:#0006}
 .btn.pri.g-warn{background:var(--warn);border-color:var(--warn);color:#1a1300}.btn.pri.g-bad{background:var(--pan2);border-color:var(--err);color:var(--err)}
 html[data-tema=acik] #svg [stroke="#ffffff"]{stroke:#000}
 html[data-tema=acik] .kpan{box-shadow:0 8px 30px #0003}
+.tur{position:fixed;inset:0;background:#000b;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.tur-in{background:var(--pan);border:1px solid var(--line);border-radius:20px;max-width:420px;width:100%;padding:18px 18px 16px;box-shadow:0 20px 60px #000a}
+.tur-g{background:var(--pan2);border-radius:14px;padding:10px;margin-bottom:12px}.tur-g svg{width:100%;height:auto;display:block}
+.tur-n{display:flex;gap:6px;justify-content:center;margin-bottom:10px}.tur-n i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:.2s}.tur-n i.on{width:22px;background:var(--acc)}
+.tur-a{color:var(--acc);font-weight:800;letter-spacing:1px;font-size:11.5px}.tur h3{margin:4px 0 6px;font-size:20px}.tur p{margin:0 0 12px;color:var(--mut);font-size:14.5px;line-height:1.5}.tur p b{color:var(--tx)}
+.tur-b{display:flex;gap:8px;margin-top:6px}.tur-b .btn{flex:1;justify-content:center}
+.arf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.arf select{flex:1 1 120px;width:auto!important;font-size:13px;padding:7px 8px}
+.arf-g{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);flex:1 1 100%}
+.arg{display:flex;align-items:center;gap:7px;margin:12px 2px 6px;color:var(--mut);font-size:13px}.arg b{color:var(--tx)}.arg small{margin-left:auto}
+.chip.ks{background:#7fd4ff1c;color:var(--acc2);border-color:#7fd4ff55}
+.kesk{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--pan2);border-radius:12px;padding:10px 12px;margin:0 0 12px}.kesk>div{flex:1}.kesk small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 html[data-tema=acik] .lens{box-shadow:0 6px 24px #0005}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   W.temaUygula();
