@@ -101,7 +101,8 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
     <li data-t="tip2">Telefonu parçanın tam üstünde, masaya paralel tutun.</li>
     <li data-t="tip3">Işık masasını açın; parçanın gölgesi düşmesin.</li>
     <li data-t="tip4">Zoom yapmayın, flaşı kapatın, netlemek için ekrana dokunun.</li>
-    <li data-t="tip5">Parça çerçevenin iç alanında olsun, kenara değmesin.</li></ul></details>
+    <li data-t="tip5">Parça çerçevenin iç alanında olsun, kenara değmesin.</li>
+    <li data-t="tip6"><b>Parlak / galvaniz / krom parça:</b> "Koyu zemin" çerçeveyi basın (Çerçeve → Koyu) ya da parçanın altına siyah karton koyun. Program koyu zemini kendisi tanır.</li></ul></details>
   <p class="ttl" data-t="archive">Arşiv</p>
   <input type="text" id="q" data-tp="search" placeholder="Ara: müşteri, parça…" oninput="renderList()" style="margin-bottom:10px">
   <div id="list"></div>
@@ -190,7 +191,7 @@ window.show3d=(buf,key)=>{if(!R3)init3d();if(R3.key===key)return;R3.key=key;cons
  cam.up.set(0,0,1);cam.position.set(c.x+D*0.9,c.y-D*1.3,c.z+D*1.0);ctl.target.copy(c);ctl.update()};
 </script>
 <script>
-const APPV="0.3";
+const APPV="0.4";
 const BOARDS=[{key:"A4",name:"A4 kağıt çerçeve (yazıcı)",kind:"kagit"},{key:"A3",name:"A3 kağıt çerçeve (yazıcı)",kind:"kagit"},{key:"MASA1200",name:"Işık masası 1200x800 sac çerçeve",kind:"sac"}];
 const T={en:{scan3d:"3D SCAN",scan3d_d:"Thickness + 3D model · the app guides you",finish:"Finish and calculate",t_side:"Side",eng_load:"Preparing the measuring engine… (~25 MB on first launch, then works offline)",eng_ok:"Measuring engine ready ✓ (works offline)",shoot:"TAKE PHOTO",gallery:"Choose from gallery",frames:"Frame",tipt:"Tips for accurate dimensions",tip1:"Keep all 4 frame corners and the big dots in view.",tip2:"Hold the phone straight above the part, parallel to the table.",tip3:"Turn the light table on; no shadows on the part.",tip4:"No zoom, flash off, tap the screen to focus.",tip5:"Keep the part inside the frame window, not touching the edge.",archive:"Archive",search:"Search: customer, part…",t_draw:"Drawing",t_check:"Check",t_photo:"Photo",part:"Part info",pname:"Part name",cust:"Customer",mat:"Material",qty:"Qty",thk:"Thickness (mm)",frame:"Frame",gear:"Gear completion",g_auto:"Automatic",g_all:"Equalize teeth",g_off:"Off",smooth:"Smoothing",share:"Share DXF",dl:"Download",settings:"Settings",lang:"Language",defboard:"Default frame",defthk:"Default thickness (mm)",dxfmode:"DXF format",m_poly:"Closed polylines (recommended for CypCut / nesting)",m_ent:"Separate lines and arcs",cancel:"Cancel",ok:"Save",frames_t:"Reference frames",frames_d:"Dimensions are taken from these dots. Print the paper one at 100% (actual size) and check its 100 mm ruler. Cut the steel one on the laser.",close:"Close",more:"Other outputs",sendphoto:"Share photo (to computer)",
  size:"Size",area:"Area",circles:"Circles / holes",caliper:"Caliper",calq:"Calibration",dots:"dots",proc:"Drawing…",err:"Error",ready:"Ready",acc:"Est. accuracy",gearok:"Gear completed",teeth:"teeth",broken:"broken teeth rebuilt",module:"module",entered:"Enter the real value measured with the caliper (mm):",parts:"parts",waitEng:"Waiting for the engine…",nopart:"No part found"},
@@ -396,7 +397,7 @@ function closeS(){document.querySelectorAll('.sheet').forEach(s=>s.style.display
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target==s)closeS()}));
 function openSet(){$('s_lang').value=L;$('s_board').value=CFG.board;$('s_thk').value=CFG.thickness;$('s_mode').value=CFG.fmt;$('sSet').style.display='flex'}
 function saveSet(){CFG.board=$('s_board').value;CFG.thickness=+$('s_thk').value||0;CFG.fmt=$('s_mode').value;localStorage.setItem('cfg',JSON.stringify(CFG));closeS();toast('✓')}
-function openFrames(){$('frList').innerHTML=BOARDS.map(b=>`<div class="mrow"><div><b>${esc(b.name)}</b></div><div style="display:flex;gap:6px">${b.kind=='kagit'?`<a class="btn sm" href="cerceve/${b.key}.pdf" download>PDF</a>`:''}<a class="btn sm" href="cerceve/${b.key}.dxf" download>DXF</a></div></div>`).join('');$('sFr').style.display='flex'}
+function openFrames(){$('frList').innerHTML=BOARDS.map(b=>`<div class="mrow"><div><b>${esc(b.name)}</b></div><div style="display:flex;gap:6px">${b.kind=='kagit'?`<a class="btn sm" href="cerceve/${b.key}.pdf" download>PDF</a><a class="btn sm" href="cerceve/${b.key}_koyu.pdf" download>Koyu</a>`:''}<a class="btn sm" href="cerceve/${b.key}.dxf" download>DXF</a></div></div>`).join('');$('sFr').style.display='flex'}
 function openMore(){$('sMore').style.display='flex'}
 // başlat
 (()=>{const o=BOARDS.map(b=>`<option value="${b.key}">${esc(b.name)}</option>`).join('');$('f_board').innerHTML=o;$('s_board').innerHTML=o;$('ver').textContent='v'+APPV;
