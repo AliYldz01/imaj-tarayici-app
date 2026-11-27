@@ -92,6 +92,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
     <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.6l1.3-2h7.2l1.3 2h1.6A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="4"/></svg>
     <span data-t="shoot">FOTOĞRAF ÇEK</span></button>
   <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+  <input type="file" id="vid3d" accept="video/*" capture="environment" hidden>
   <button class="cam3d" onclick="start3d()"><span style="font-size:30px">🧊</span><span><span data-t="scan3d">3D TARA</span><small data-t="scan3d_d">Kalınlık + 3D model · uygulama sizi yönlendirir</small></span></button>
   <div class="row"><button class="btn" onclick="$('gal').click()">🖼 <span data-t="gallery">Galeriden seç</span></button>
     <button class="btn" onclick="openFrames()">▦ <span data-t="frames">Çerçeve</span></button></div>
@@ -191,7 +192,7 @@ window.show3d=(buf,key)=>{if(!R3)init3d();if(R3.key===key)return;R3.key=key;cons
  cam.up.set(0,0,1);cam.position.set(c.x+D*0.9,c.y-D*1.3,c.z+D*1.0);ctl.target.copy(c);ctl.update()};
 </script>
 <script>
-const APPV="0.4";
+const APPV="0.4.1";
 const BOARDS=[{key:"A4",name:"A4 kağıt çerçeve (yazıcı)",kind:"kagit"},{key:"A3",name:"A3 kağıt çerçeve (yazıcı)",kind:"kagit"},{key:"MASA1200",name:"Işık masası 1200x800 sac çerçeve",kind:"sac"}];
 const T={en:{scan3d:"3D SCAN",scan3d_d:"Thickness + 3D model · the app guides you",finish:"Finish and calculate",t_side:"Side",eng_load:"Preparing the measuring engine… (~25 MB on first launch, then works offline)",eng_ok:"Measuring engine ready ✓ (works offline)",shoot:"TAKE PHOTO",gallery:"Choose from gallery",frames:"Frame",tipt:"Tips for accurate dimensions",tip1:"Keep all 4 frame corners and the big dots in view.",tip2:"Hold the phone straight above the part, parallel to the table.",tip3:"Turn the light table on; no shadows on the part.",tip4:"No zoom, flash off, tap the screen to focus.",tip5:"Keep the part inside the frame window, not touching the edge.",archive:"Archive",search:"Search: customer, part…",t_draw:"Drawing",t_check:"Check",t_photo:"Photo",part:"Part info",pname:"Part name",cust:"Customer",mat:"Material",qty:"Qty",thk:"Thickness (mm)",frame:"Frame",gear:"Gear completion",g_auto:"Automatic",g_all:"Equalize teeth",g_off:"Off",smooth:"Smoothing",share:"Share DXF",dl:"Download",settings:"Settings",lang:"Language",defboard:"Default frame",defthk:"Default thickness (mm)",dxfmode:"DXF format",m_poly:"Closed polylines (recommended for CypCut / nesting)",m_ent:"Separate lines and arcs",cancel:"Cancel",ok:"Save",frames_t:"Reference frames",frames_d:"Dimensions are taken from these dots. Print the paper one at 100% (actual size) and check its 100 mm ruler. Cut the steel one on the laser.",close:"Close",more:"Other outputs",sendphoto:"Share photo (to computer)",
  size:"Size",area:"Area",circles:"Circles / holes",caliper:"Caliper",calq:"Calibration",dots:"dots",proc:"Drawing…",err:"Error",ready:"Ready",acc:"Est. accuracy",gearok:"Gear completed",teeth:"teeth",broken:"broken teeth rebuilt",module:"module",entered:"Enter the real value measured with the caliper (mm):",parts:"parts",waitEng:"Waiting for the engine…",nopart:"No part found"},
@@ -231,7 +232,7 @@ function renderList(){const q=($('q').value||'').toLocaleLowerCase('tr');
   <div class="s">${m?fmt(m.width,1)+' × '+fmt(m.height,1)+' mm · ':''}${d.toLocaleDateString(L)} ${d.toLocaleTimeString(L,{hour:'2-digit',minute:'2-digit'})}</div></div>${st}</div>`}).join('')}
 
 // ---------- yeni fotoğraf
-$('cam').onchange=()=>newScan($('cam').files[0]);$('gal').onchange=()=>newScan($('gal').files[0]);
+$('cam').onchange=()=>newScan($('cam').files[0]);$('vid3d').onchange=()=>{const f=$('vid3d').files[0];$('vid3d').value='';if(f)videoScan(f)};$('gal').onchange=()=>newScan($('gal').files[0]);
 async function newScan(f){if(!f)return;$('cam').value='';$('gal').value='';if((f.type||'').startsWith('video/')||/\.(mp4|mov|webm|m4v|3gp)$/i.test(f.name||''))return videoScan(f);
  const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),status:'isleniyor',photo:f,
   meta:{name:'',customer:'',material:'',qty:1,board:CFG.board,thickness:CFG.thickness,tol:null,complete:'auto',scale:1,rot:0,mirror:false,removed:[]}};
@@ -351,12 +352,19 @@ function ringSvg(cov,cur){let g='';const col=k=>cov[k]?'#43d17a':'#2a333e';
  [[1,30,64],[2,68,104]].forEach(([b,r0,r1])=>{for(let i=0;i<12;i++){const a0=i*Math.PI/6,a1=(i+1)*Math.PI/6,p=(r,a)=>`${(r*Math.cos(a)).toFixed(1)} ${(-r*Math.sin(a)).toFixed(1)}`;
   g+=`<path d="M${p(r0,a0)}L${p(r1,a0)}A${r1} ${r1} 0 0 0 ${p(r1,a1)}L${p(r0,a1)}A${r0} ${r0} 0 0 1 ${p(r0,a0)}Z" fill="${col(b+'_'+i)}" stroke="#000" stroke-width="3"/>`}});
  if(cur&&cur.ok){const r=cur.tilt<18?0:cur.tilt<42?47:86,a=cur.az*Math.PI/180;g+=`<circle cx="${r*Math.cos(a)}" cy="${-r*Math.sin(a)}" r="10" fill="#ff6a2b" stroke="#fff" stroke-width="3"/>`}return g}
-async function start3d(){if(!ENG_OK){toast(t('waitEng'));return}
- try{const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:2048},height:{ideal:1536}}});
-  CAP={st,frames:{},cov:{top:0},busy:false,stop:false,n:0};$('capV').srcObject=st;$('cap').style.display='block';history.pushState({c:1},'');
-  try{const tr=st.getVideoTracks()[0],cp=tr.getCapabilities&&tr.getCapabilities();if(cp&&cp.focusMode&&cp.focusMode.includes('continuous'))tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
-  capMsg('Telefonu parçanın TAM ÜSTÜNDE tutun','Çerçevenin 4 köşesi ekranda görünsün');$('capRing').innerHTML=ringSvg(CAP.cov);capLoop()}
- catch(e){toast('⚠ Kamera açılamadı: '+esc(e.message))}}
+async function start3d(){
+ $('cap').style.display='block';$('capRing').innerHTML='';$('capCnt').textContent='';capMsg('Kamera açılıyor…','İzin sorulursa “İzin ver” deyin');$('capDone').disabled=true;$('capDone').style.opacity=.5;
+ if(!ENG_OK){capMsg('Ölçüm motoru hâlâ yükleniyor…','Birkaç saniye bekleyip tekrar deneyin');return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camFail('Bu tarayıcı canlı kameraya izin vermiyor.');return}
+ let st=null;const tries=[{facingMode:{ideal:'environment'},width:{ideal:2048},height:{ideal:1536}},{facingMode:'environment'},true];
+ let err=null;for(const v of tries){try{st=await Promise.race([navigator.mediaDevices.getUserMedia({audio:false,video:v}),new Promise((_,j)=>setTimeout(()=>j(new Error('zaman aşımı')),15000))]);break}catch(e){err=e;if(e&&e.name=='NotAllowedError')break}}
+ if(!st){camFail(err&&err.name=='NotAllowedError'?'Kamera izni verilmedi. Adres çubuğundaki kilit/ayar simgesinden “Kamera: İzin ver” yapın.':'Kamera açılamadı: '+esc(err&&(err.message||err.name)||'bilinmeyen hata'));return}
+ CAP={st,frames:{},cov:{top:0},busy:false,stop:false,n:0};const v=$('capV');v.srcObject=st;try{await v.play()}catch(e){}history.pushState({c:1},'');
+ try{const tr=st.getVideoTracks()[0],cp=tr.getCapabilities&&tr.getCapabilities();if(cp&&cp.focusMode&&cp.focusMode.includes('continuous'))tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+ capMsg('Telefonu parçanın TAM ÜSTÜNDE tutun','Çerçevenin 4 köşesi ekranda görünsün');$('capRing').innerHTML=ringSvg(CAP.cov);capLoop()}
+function camFail(msg){capMsg('⚠ '+msg,'Yedek yol: telefonun kendi kamerasıyla 20-30 sn video çekin (üstten başlayıp parçanın etrafında dönün).');
+ $('capCnt').innerHTML='';$('capDone').disabled=false;$('capDone').style.opacity=1;$('capDone').innerHTML='🎥 Kamera uygulamasıyla video çek';
+ $('capDone').onclick=()=>{$('cap').style.display='none';$('capDone').onclick=()=>stop3d(true);$('capDone').innerHTML='✓ '+t('finish');$('vid3d').click()}}
 async function capLoop(){while(CAP&&!CAP.stop){const v=$('capV');if(!v.videoWidth){await new Promise(r=>setTimeout(r,200));continue}
   const full=grayOf(v,2048),lo=half(full);let r;
   try{r=await call('live',{buf:lo.buf,w:lo.w,h:lo.h,board:CFG.board},[lo.buf.buffer])}catch(e){r={ok:false}}
@@ -374,7 +382,7 @@ async function capLoop(){while(CAP&&!CAP.stop){const v=$('capV');if(!v.videoWidt
   const ready=CAP.cov.top>=1&&side>=8;$('capDone').disabled=!ready;$('capDone').style.opacity=ready?1:.5;
   $('capCnt').textContent=`${CAP.cov.top>3?3:CAP.cov.top} üst · ${side}/24 yan açı · ${Math.round(r.tilt)}°`;$('capRing').innerHTML=ringSvg(CAP.cov,r);
   if(CAP.cov.top>=2&&b1>=9&&b2>=9){stop3d(true);break}}}
-async function stop3d(go){if(!CAP)return;const c=CAP;CAP=null;c.stop=true;c.st.getTracks().forEach(t=>t.stop());$('cap').style.display='none';if(history.state&&history.state.c)history.back();
+async function stop3d(go){if(!CAP){$('cap').style.display='none';return}const c=CAP;CAP=null;c.stop=true;c.st.getTracks().forEach(t=>t.stop());$('cap').style.display='none';if(history.state&&history.state.c)history.back();
  if(!go)return;const frames=Object.values(c.frames).map(x=>x.f);if(frames.length<4){toast('Yeterli kare yok');return}await run3d(frames,null)}
 async function run3d(frames,video){const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),status:'isleniyor',kind:'3d',
   meta:{name:'',customer:'',material:'',qty:1,board:CFG.board,thickness:null,tol:null,complete:'auto',scale:1,rot:0,mirror:false,removed:[]}};
