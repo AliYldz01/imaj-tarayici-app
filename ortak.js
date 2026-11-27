@@ -39,6 +39,9 @@
   W.ic = (n, s) => `<svg class="ic" viewBox="0 0 24 24" width="${s || 18}" height="${s || 18}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
   W.applyIcons = (root) => (root || document).querySelectorAll('i[data-ic]').forEach((e) => { e.outerHTML = W.ic(e.dataset.ic, +e.dataset.s || 0); });
 
+  // ---------- M7: ekrandaki tıklama -> çizim (mm) koordinatı
+  W.ekranNokta = (svg, cx, cy) => { const p = svg.createSVGPoint(); p.x = cx; p.y = cy; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, -q.y]; };
+
   // ---------- G2: güven rozeti (motorun "confidence" sonucu)
   W.confBadge = (C, esc, big) => {
     if (!C) return '';
@@ -81,6 +84,7 @@
     // dış ölçü okları için yer ayır (üst ve sol)
     boxes.push({ x: x0 - 1e3, y: -y1 - 60 * u, w: 2e3 + x1 - x0, h: 40 * u });
     boxes.push({ x: x0 - 40 * u, y: -y1 - 4 * u, w: 38 * u, h: y1 - y0 + 8 * u });  // sol dikey ölçü şeridi
+    (A.holes || []).forEach((hg) => hg.centers.forEach((c) => { const r = hg.d / 2 + 1.5 * u; boxes.push({ x: c[0] - r, y: -c[1] - r, w: 2 * r, h: 2 * r }); }));  // etiket delik üstüne binmesin
     (A.holes || []).forEach((hg) => {
       if (hg.pcd) {
         const [pcx, pcy] = hg.pcd.c, R = hg.pcd.D / 2;
@@ -290,6 +294,25 @@
     const top = K.reduce((a, k) => a + (+k.qty || 0), 0);
     return `<div class="kesk">${W.ic('clock', 16)}<div><b>${K.length} kez kesime gönderildi</b><small>son: ${d.toLocaleDateString(L)} · ${s.qty || 1} adet · toplam ${top} adet</small></div><button class="btn sm pri" onclick="tekrarKes()">${W.ic('rotate', 15)} Tekrar kes</button></div>`;
   };
+
+
+  // ---------- M6: malzeme profilleri — malzemeye göre önerilen düzeltmeler ve zemin
+  const MALZ = {
+    'Krom': { ac: ['altpiksel', 'delik'], zemin: 'koyu zeminli çerçeve ya da siyah altlık', not: 'parlak yüzey: parlama kenarı kaydırır' },
+    'Galvaniz': { ac: ['altpiksel', 'delik'], zemin: 'koyu zeminli çerçeve ya da siyah altlık', not: 'parlak ve desenli yüzey' },
+    'Alüminyum': { ac: ['altpiksel', 'delik'], zemin: 'koyu zeminli çerçeve', not: 'açık renkli, parlak' },
+    'Siyah sac': { ac: ['golge', 'kenar'], zemin: 'beyaz kağıt çerçeve', not: 'koyu ve kalın: gölge en büyük hata kaynağı' },
+  };
+  const AD = { golge: 'Gölge düzeltmesi', kenar: 'Çerçeve kenar düzeltmesi', altpiksel: 'Alt-piksel kenar', delik: 'Deliklere ikinci bakış' };
+  W.profilKart = (meta, esc) => {
+    const P = MALZ[meta.material];
+    if (!P || meta.profil_gec === meta.material) return '';
+    const eksik = P.ac.filter((k) => !meta[k]);
+    if (!eksik.length) return '';
+    return `<div class="kesk">${W.ic('sparkle', 16)}<div><b>${esc(meta.material)} için önerilen ayar</b><small>${P.not} — açılsın: ${eksik.map((k) => AD[k]).join(', ')}. Zemin: ${P.zemin}.</small></div>` +
+      `<div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm pri" onclick="profilUygula()">Uygula</button><button class="btn sm" onclick="profilGec()">Geç</button></div></div>`;
+  };
+  W.profilDegis = (meta) => { const P = MALZ[meta.material]; const o = {}; if (P) P.ac.forEach((k) => (o[k] = true)); return o; };
 
   // ortak stiller
   const css = `.ic{vertical-align:-3px;flex:none}

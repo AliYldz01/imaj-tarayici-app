@@ -28,7 +28,7 @@ self.onmessage = async (ev) => {
     if (!api) throw new Error("Motor yüklenemedi");
     let out;
     if (fn === "analyze") {
-      const r = api.analyze(args.bytes, JSON.stringify(args.opts));
+      const r = api.analyze(args.bytes, JSON.stringify(args.opts), args.bytes2 || undefined);
       const [js, jpg, thumb] = r.toJs();
       r.destroy();
       out = { result: JSON.parse(js), overlay: jpg.slice(), thumb: thumb.slice() };
@@ -42,15 +42,17 @@ self.onmessage = async (ev) => {
       const a = r.toJs(); r.destroy();
       out = { result: JSON.parse(a[0]), overlay: a[1].slice(), side: a[2].slice(), thumb: a[3].slice(), photo: a[4].slice(), stl: a[5].slice() };
     } else if (fn === "stl") {
-      const r = api.stl(JSON.stringify(args.drawing), JSON.stringify(args.model3d || null), JSON.stringify(args.meta), args.stl || null);
+      const r = api.stl(JSON.stringify(args.drawing), JSON.stringify(args.model3d || null), JSON.stringify(args.meta), args.stl || undefined);
       out = r.toJs ? r.toJs().slice() : r; if (r.destroy) r.destroy();
     } else if (fn === "burst") {
       const r = api.analyze_burst(py.toPy(args.frames), JSON.stringify(args.opts));
       const [js, jpg, thumb, photo] = r.toJs(); r.destroy();
       out = { result: JSON.parse(js), overlay: jpg.slice(), thumb: thumb.slice(), photo: photo.slice() };
     } else if (fn === "report") {
-      const r = api.report(args.photo, args.overlay || null, JSON.stringify(args.result), JSON.stringify(args.meta), JSON.stringify(args.info));
+      const r = api.report(args.photo, args.overlay || undefined, JSON.stringify(args.result), JSON.stringify(args.meta), JSON.stringify(args.info));
       out = r.toJs ? r.toJs().slice() : r; if (r.destroy) r.destroy();
+    } else if (fn === "delik_bul") {
+      out = JSON.parse(api.delik_bul(args.bytes || undefined, JSON.stringify(args.opts), JSON.stringify(args.result), JSON.stringify(args.meta), args.x, args.y, args.d ?? undefined));
     } else if (fn === "guide") {
       out = JSON.parse(api.guide(args.buf, args.w, args.h, args.board, JSON.stringify(args.paper || null)));
     } else if (fn === "diagnose") {

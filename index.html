@@ -135,6 +135,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
       <div class="busy" id="busy" style="display:none"><div class="spin"></div><div id="busyT"></div><div id="busyS" style="width:100%"></div></div>
       <div class="vtools" id="vt"><button onclick="fitV()" title="Sığdır"><i data-ic="fit"></i></button><button id="bD" class="on" onclick="DIMS=!DIMS;this.classList.toggle('on',DIMS);drawSvg()" title="Ölçüler"><i data-ic="dims"></i></button>
         <button onclick="edit({rot:((CUR.meta.rot||0)+90)%360})" title="90°"><i data-ic="rotate"></i></button><button onclick="edit({mirror:!CUR.meta.mirror})" title="Ayna"><i data-ic="mirror"></i></button>
+        <button id="bHole" onclick="holeMode()" title="Eksik deliği göster"><i data-ic="zoom"></i></button>
         <button id="bDel" onclick="delSel()" style="display:none;color:var(--err)" title="Seçili konturu sil">✕</button></div>
     </div>
     <div id="meas"></div>
@@ -151,6 +152,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
       <label class="tgl"><input type="checkbox" id="f_golge" onchange="reproc()"><span><b>Gölge düzeltmesi</b><small>Parçanın yanına düşen gri gölge şeridini parça saymaz</small></span></label>
       <label class="tgl"><input type="checkbox" id="f_kenar" onchange="reproc()"><span><b>Çerçeve kenar düzeltmesi</b><small>Çerçeve noktalarının ölçüsüne bakıp kenar kaymasını düzeltir</small></span></label>
       <label class="tgl"><input type="checkbox" id="f_altpiksel" onchange="reproc()"><span><b>Alt-piksel kenar</b><small>Kenarın yerini her noktada yerel parlaklık eğrisinden bulur (parlama, eğik ışık)</small></span></label>
+      <label class="tgl" id="f_cift_l" style="display:none"><input type="checkbox" id="f_cift" onchange="reproc()"><span><b>Fenerli kareyi kullan</b><small>Bu çekimde fenerli ikinci kare var; gölgeleri onunla siler</small></span></label>
       <label class="tgl"><input type="checkbox" id="f_delik" onchange="reproc()"><span><b>Deliklere ikinci bakış</b><small>Ø 1 mm'ye kadar küçük delik, çapaklı delik, dizide eksik kalan delik</small></span></label></div>
     <div class="dock"><button class="btn pri" id="bSend" onclick="kesimeGonder()"><i data-ic="share"></i> <span data-t="share">DXF Paylaş</span></button>
       <button class="btn" onclick="download('dxf')"><i data-ic="download"></i> <span data-t="dl">İndir</span></button>
@@ -174,6 +176,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
       <label class="tgl"><input type="checkbox" id="s_golge"><span><b>Gölge düzeltmesi</b><small>Parçanın yanına düşen gri gölge şeridini parça saymaz</small></span></label>
       <label class="tgl"><input type="checkbox" id="s_kenar"><span><b>Çerçeve kenar düzeltmesi</b><small>Çerçeve noktalarının ölçüsüne bakıp kenar kaymasını düzeltir</small></span></label>
       <label class="tgl"><input type="checkbox" id="s_altpiksel"><span><b>Alt-piksel kenar</b><small>Kenarın yerini her noktada yerel parlaklık eğrisinden bulur (parlama, eğik ışık)</small></span></label>
+      <label class="tgl"><input type="checkbox" id="s_cift"><span><b>Fenerli çift çekim</b><small>ÇEK'e basınca ikinci kare fener açıkken alınır; gölgeler iki karenin farkından silinir (Android)</small></span></label>
       <label class="tgl"><input type="checkbox" id="s_delik"><span><b>Deliklere ikinci bakış</b><small>Ø 1 mm'ye kadar küçük delik, çapaklı delik, dizide eksik kalan delik</small></span></label></div>
   <label data-t="dxfmode">DXF biçimi</label><select id="s_mode"><option value="dxf" data-t="m_poly">Kapalı polyline (CypCut / nesting için önerilen)</option><option value="dxf_lines" data-t="m_ent">Ayrı çizgi ve yaylar</option></select>
   <div class="row"><button class="btn" onclick="closeS()" data-t="cancel">Vazgeç</button><button class="btn pri" onclick="saveSet()" data-t="ok">Kaydet</button></div>
@@ -230,7 +233,7 @@ window.show3d=(buf,key)=>{if(!R3)init3d();if(R3.key===key)return;R3.key=key;cons
  cam.up.set(0,0,1);cam.position.set(c.x+D*0.9,c.y-D*1.3,c.z+D*1.0);ctl.target.copy(c);ctl.update()};
 </script>
 <script>
-const APPV="0.14.0";
+const APPV="0.15.0";
 const BOARDS=[{key:"A4",name:"A4 kağıt çerçeve (yazıcı)",kind:"kagit",span:[259,172]},{key:"A3",name:"A3 kağıt çerçeve (yazıcı)",kind:"kagit",span:[378,255]},{key:"A4SAC",name:"A4 sac çerçeve (lazerde kes, 2 mm) — en kesin",kind:"sac"},{key:"A3SAC",name:"A3 sac çerçeve (lazerde kes, 2 mm) — en kesin",kind:"sac"},{key:"MASA1200",name:"Işık masası 1200x800 sac çerçeve",kind:"sac"}];
 const T={en:{burst:"Burst (5 frames)",c_ok:"Ready to cut",c_t:"Cut check",p_found:"parts found",p_d:"Save each part as a separate record and DXF? You can then set name, qty and material per part.",p_btn:"Save parts separately",p_done:"parts saved separately",b_msg:"Hold the phone still",b_sub:"Keep the frame in view · 5 frames will be merged",b_shoot:"Shoot (5 frames)",v_ok:"✓ Setup is accurate",v_warn:"⚠ Please check",v_bad:"✕ Setup error — adjust and retry",v_found:"Test plate recognised",v_mir:"placed upside down",v_worst:"Worst deviation",v_scale:"scale",i_t:"Design intent",i_apply:"Apply",i_on:"corrections applied — DXF uses this (grey dashed = measured)",i_off:"suggested corrections",w_x:"Width",w_y:"Height",rep_btn:"Wrong dimension? Report",rep_t:"Wrong dimension — report",rep_d:"Pick the wrong dimension and type the real value measured with a caliper. Photo, result and values are packed into one file; send it to İMAJ via WhatsApp. The program learns from it.",rep_add:"Add dimension",rep_note:"Note (optional)",rep_send:"Pack and send",rep_empty:"Enter at least one real value or a note",tp_name:"Test plate T1 (setup check)",tp_d:"120 × 80 mm, 2 mm steel. Cut it on the laser, put it in the frame and shoot; the app recognises it and reports accuracy.",paper_t:"Paper scale correction",paper_d:"Printers may print the frame slightly smaller/larger. On the printed sheet, measure between the centres of the big corner dots with a ruler. Leave empty to assume 100%.",paper_x:"Horizontal",paper_y:"Vertical",paper_bad:"These values are too far from expected (±15%). Make sure you measured the right dots.",scan3d:"3D SCAN",scan3d_d:"Thickness + 3D model · the app guides you",finish:"Finish and calculate",t_side:"Side",eng_load:"Preparing the measuring engine… (~25 MB on first launch, then works offline)",eng_ok:"Measuring engine ready ✓ (works offline)",shoot:"TAKE PHOTO",gallery:"Choose from gallery",frames:"Frame",tipt:"Tips for accurate dimensions",tip1:"Keep all 4 frame corners and the big dots in view.",tip2:"Hold the phone straight above the part, parallel to the table.",tip3:"Turn the light table on; no shadows on the part.",tip4:"No zoom, flash off, tap the screen to focus.",tip5:"Keep the part inside the frame window, not touching the edge.",tip7:"<b>Keep the paper flat:</b> tape its corners to the table. For best accuracy cut the <b>A4 steel frame</b> on the laser (Frame → A4 steel → DXF); steel does not curl and has no printer error.",archive:"Archive",search:"Search: customer, part…",t_draw:"Drawing",t_check:"Check",t_photo:"Photo",part:"Part info",pname:"Part name",cust:"Customer",mat:"Material",qty:"Qty",thk:"Thickness (mm)",frame:"Frame",gear:"Gear completion",g_auto:"Automatic",g_all:"Equalize teeth",g_off:"Off",smooth:"Smoothing",share:"Share DXF",dl:"Download",settings:"Settings",lang:"Language",defboard:"Default frame",defthk:"Default thickness (mm)",dxfmode:"DXF format",m_poly:"Closed polylines (recommended for CypCut / nesting)",m_ent:"Separate lines and arcs",cancel:"Cancel",ok:"Save",frames_t:"Reference frames",frames_d:"Dimensions are taken from these dots. Print the paper one at 100% (actual size) and check its 100 mm ruler. Cut the steel one on the laser.",close:"Close",more:"Other outputs",sendphoto:"Share photo (to computer)",
  size:"Size",area:"Area",circles:"Circles / holes",caliper:"Caliper",calq:"Calibration",dots:"dots",proc:"Drawing…",err:"Error",ready:"Ready",acc:"Est. accuracy",gearok:"Gear completed",teeth:"teeth",broken:"broken teeth rebuilt",module:"module",entered:"Enter the real value measured with the caliper (mm):",parts:"parts",waitEng:"Waiting for the engine…",nopart:"No part found"},
@@ -246,7 +249,7 @@ function setLang(l){L=l;localStorage.setItem('lang',l);document.documentElement.
 const fmt=(v,d=2)=>Number(v).toLocaleString(L=='tr'?'tr-TR':'en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(m,ms=3000){const e=$('toast');e.innerHTML=m;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',ms)}
-const CFG=Object.assign({board:'A4',thickness:2,fmt:'dxf',golge:false,kenar:false,altpiksel:false,delik:false},JSON.parse(localStorage.getItem('cfg')||'{}'));
+const CFG=Object.assign({board:'A4',thickness:2,fmt:'dxf',golge:false,kenar:false,altpiksel:false,delik:false,cift:false},JSON.parse(localStorage.getItem('cfg')||'{}'));
 
 // ---------- motor (worker)
 let ENG_OK=false;const W=new Worker('worker.js?'+APPV,{type:'module'});let RQ=0;const PEND={};
@@ -275,6 +278,7 @@ $('cam').onchange=()=>newScan($('cam').files[0]);$('vid3d').onchange=()=>{const 
 async function newScan(f,mo){if(!f)return;$('cam').value='';$('gal').value='';if((f.type||'').startsWith('video/')||/\.(mp4|mov|webm|m4v|3gp)$/i.test(f.name||''))return videoScan(f);
  const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),status:'isleniyor',photo:f,
   meta:{name:'',customer:'',material:'',qty:1,board:CFG.board,thickness:CFG.thickness,tol:null,complete:'auto',scale:1,rot:0,mirror:false,removed:[],golge:!!CFG.golge,kenar:!!CFG.kenar,altpiksel:!!CFG.altpiksel,delik:!!CFG.delik,...(mo||{})}};
+ if(o.meta._p2){o.photo2=o.meta._p2;o.meta.cift=true}delete o.meta._p2;
  await dbPut(o);LIST.unshift(o);renderList();openDet(o.id);analyze(o)}
 async function newBurst(files){const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),status:'isleniyor',photo:files[0],burst:files,
   meta:{name:'',customer:'',material:'',qty:1,board:CFG.board,thickness:CFG.thickness,tol:null,complete:'auto',scale:1,rot:0,mirror:false,removed:[]}};
@@ -283,7 +287,7 @@ let AN=null;async function analyze(o){o.status='isleniyor';o.error=null;o.step='
  try{const opts={board:o.meta.board,thickness:o.meta.thickness,tol:o.meta.tol,complete:o.meta.complete,paper:paperOf(o.meta.board),golge:!!o.meta.golge,kenar:!!o.meta.kenar,altpiksel:!!o.meta.altpiksel,delik:!!o.meta.delik};let r;
   if(o.burst&&o.burst.length>1){const fr=[];for(const b of o.burst)fr.push(new Uint8Array(await b.arrayBuffer()));
    r=await call('burst',{frames:fr,opts},fr.map(x=>x.buffer));o.photo=new Blob([r.photo],{type:'image/jpeg'})}
-  else{const bytes=new Uint8Array(await o.photo.arrayBuffer());r=await call('analyze',{bytes,opts},[bytes.buffer])}
+  else{const bytes=new Uint8Array(await o.photo.arrayBuffer());const bytes2=o.photo2&&o.meta.cift!==false?new Uint8Array(await o.photo2.arrayBuffer()):null;r=await call('analyze',{bytes,bytes2,opts},bytes2?[bytes.buffer,bytes2.buffer]:[bytes.buffer])}
   o.result=r.result;o.overlay=new Blob([r.overlay],{type:'image/jpeg'});o.thumb=new Blob([r.thumb],{type:'image/jpeg'});o.rev=(o.rev||0)+1;
   o.meta.removed=[];o.final=await call('finalize',{result:o.result,meta:o.meta});o.status='hazir'}
  catch(e){o.status='hata';o.error=e.message;o.diag=null;if(!(o.burst&&o.burst.length>1)&&o.photo)try{o.diag=await call('diagnose',{bytes:new Uint8Array(await o.photo.arrayBuffer()),opts:{board:o.meta.board,paper:paperOf(o.meta.board)}})}catch(_){}}
@@ -291,7 +295,7 @@ let AN=null;async function analyze(o){o.status='isleniyor';o.error=null;o.step='
 
 // ---------- detay
 function openDet(id){CUR=LIST.find(s=>s.id==id);if(!CUR)return;SEL=null;VB=null;$('det').style.display='block';$('det').scrollTop=0;history.pushState({d:1},'');
- const m=CUR.meta;['name','customer','material','qty','thickness','board','complete'].forEach(k=>$('f_'+k).value=m[k]??'');$('f_tol').value=m.tol??'';$('f_golge').checked=!!m.golge;$('f_kenar').checked=!!m.kenar;$('f_altpiksel').checked=!!m.altpiksel;$('f_delik').checked=!!m.delik;
+ const m=CUR.meta;['name','customer','material','qty','thickness','board','complete'].forEach(k=>$('f_'+k).value=m[k]??'');$('f_tol').value=m.tol??'';$('f_golge').checked=!!m.golge;$('f_kenar').checked=!!m.kenar;$('f_altpiksel').checked=!!m.altpiksel;$('f_delik').checked=!!m.delik;$('f_cift_l').style.display=CUR.photo2?'':'none';$('f_cift').checked=m.cift!==false;
  $('dTitle').textContent=m.name||'Parça';setView(CUR.status=='hata'?'photo':'draw');renderMeas()}
 function closeDet(){$('det').style.display='none';CUR=null;renderList()}
 window.onpopstate=()=>{if($('det').style.display=='block')closeDet()};
@@ -344,7 +348,7 @@ function fitV(){VB=null;drawSvg()}
   if(st.m==1&&v.length==1){const k=sc(),dx=v[0][0]-st.p[0],dy=v[0][1]-st.p[1];if(Math.hypot(dx,dy)>6)moved=true;VB.x=st.vb.x-dx*k;VB.y=st.vb.y-dy*k;drawSvg()}
   else if(v.length>=2&&st.m==2){moved=true;const d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]),f=st.d/Math.max(d,1);VB.w=st.vb.w*f;VB.h=st.vb.h*f;VB.x=st.vb.x;VB.y=st.vb.y;
    const c=[(v[0][0]+v[1][0])/2,(v[0][1]+v[1][1])/2],nw=toW(...c);VB.x+=st.w[0]-nw[0];VB.y+=st.w[1]-nw[1];drawSvg()}});
- const up=e=>{P.delete(e.pointerId);if(!moved&&e.type=='pointerup'){const el=document.elementFromPoint(e.clientX,e.clientY);const i=el&&el.dataset&&el.dataset.i;
+ const up=e=>{P.delete(e.pointerId);if(!moved&&e.type=='pointerup'){if(HOLE){HOLE=false;$('bHole').classList.remove('on');holeAt(e.clientX,e.clientY);snap();return}const el=document.elementFromPoint(e.clientX,e.clientY);const i=el&&el.dataset&&el.dataset.i;
    SEL=i!==undefined&&i!==null&&SEL!==+i?+i:null;$('bDel').style.display=SEL===null?'none':'';drawSvg();showK()}snap()};
  s.addEventListener('pointerup',up);s.addEventListener('pointercancel',up);
  s.addEventListener('wheel',e=>{if(!VB)return;e.preventDefault();const k=e.deltaY>0?1.15:1/1.15,w=toW(e.clientX,e.clientY);VB.x=w[0]-(w[0]-VB.x)*k;VB.y=w[1]-(w[1]-VB.y)*k;VB.w*=k;VB.h*=k;drawSvg()},{passive:false})})();
@@ -355,7 +359,7 @@ function renderMeas(){const o=CUR,box=$('meas');if(!o){box.innerHTML='';return}
  const R=o.result,M=o.final.measure;let h='';
  if(!M){box.innerHTML=`<div class="warn">${ic('alert',16)} ${t('nopart')}<br>${(R.warnings||[]).map(esc).join('<br>')}</div>`;return}
  const M3=R.model3d||{};const T3=M3.kind=='3d'?M3.height:(o.meta.thickness||M3.thickness);
- {const C=o.final.confidence,b=$('bSend');if(b){b.className='btn pri'+(C&&C.level!='ok'?' g-'+C.level:'');b.innerHTML=ic('share',18)+' <span>'+(C&&C.level=='ok'?'Kesime gönder':'DXF gönder')+'</span>'}}h+=kesimKart(o.meta,L,esc)+kumpasOzet(o.meta)+confBadge(o.final.confidence,esc,true)+verifyCard(o.final.verify)+`<div class="big">${fmt(M.width)}<span class="x">×</span>${fmt(M.height)}${T3?'<span class="x">×</span>'+fmt(T3):''} <small>mm</small></div>`;
+ {const C=o.final.confidence,b=$('bSend');if(b){b.className='btn pri'+(C&&C.level!='ok'?' g-'+C.level:'');b.innerHTML=ic('share',18)+' <span>'+(C&&C.level=='ok'?'Kesime gönder':'DXF gönder')+'</span>'}}h+=profilKart(o.meta,esc)+kesimKart(o.meta,L,esc)+kumpasOzet(o.meta)+confBadge(o.final.confidence,esc,true)+verifyCard(o.final.verify)+`<div class="big">${fmt(M.width)}<span class="x">×</span>${fmt(M.height)}${T3?'<span class="x">×</span>'+fmt(T3):''} <small>mm</small></div>`;
  if(o.kind=='3d')h+=M3.kind=='3d'?`<div class="mrow"><span>Yükseklik (3D, yaklaşık)</span><b>${fmt(M3.height)} <span class="u">mm</span></b></div>`:`<div class="mrow"><span>KALINLIK (ölçülen)</span><b style="color:var(--ok);font-size:18px">${M3.thickness!=null?fmt(M3.thickness)+' mm':'—'}</b></div><div class="mrow"><span>Kareler</span><b>${M3.n_views} (üst ${M3.n_top}, yan ${M3.n_side})</b></div>`;
  const acc=Math.max(0.05,R.calib.rms_mm*2+0.6/R.info.px_per_mm);
  h+=`<div class="mrow"><span>${t('acc')}</span><b>± ${fmt(acc,2)} <span class="u">mm</span></b></div><div class="mrow"><span>${t('area')}</span><b>${fmt(M.area_mm2/100,1)} <span class="u">cm²</span></b></div>
@@ -402,6 +406,17 @@ async function repSend(){const F=repFeats(),truth=[];
 async function edit(ch){Object.assign(CUR.meta,ch);CUR.final=await call('finalize',{result:CUR.result,meta:CUR.meta});await dbPut(CUR);if(ch.rot!==undefined||ch.mirror!==undefined||ch.scale!==undefined)VB=null;drawSvg();renderMeas();loadList()}
 async function delSel(){if(SEL===null)return;const id=CUR.final.contour_ids[SEL];SEL=null;$('bDel').style.display='none';await edit({removed:[...(CUR.meta.removed||[]),id]})}
 async function caliper(measured,k){const v=prompt(t('entered')+'\n('+fmt(measured)+' mm)');if(!v)return;const real=parseFloat(v.replace(',','.'));if(!(real>0))return;await kumpasKaydet([{k:k||'d',shown:measured,real}])}
+async function profilUygula(){Object.assign(CUR.meta,profilDegis(CUR.meta));['golge','kenar','altpiksel','delik'].forEach(k=>$('f_'+k).checked=!!CUR.meta[k]);await dbPut(CUR);VB=null;analyze(CUR)}
+async function profilGec(){CUR.meta.profil_gec=CUR.meta.material;await dbPut(CUR);renderMeas()}
+let HOLE=false;
+function holeMode(){HOLE=!HOLE;$('bHole').classList.toggle('on',HOLE);if(HOLE)toast(ic('zoom',16)+' Deliğin olması gereken yere dokunun',3500)}
+async function holeAt(cx,cy){if(!CUR||!CUR.result)return;const [x,y]=ekranNokta($('svg'),cx,cy);toast(ic('clock',16)+' Bu bölge yeniden taranıyor…',8000);
+ const opts={board:CUR.meta.board,paper:paperOf(CUR.meta.board)};let r;
+ try{const bytes=new Uint8Array(await CUR.photo.arrayBuffer());r=await call('delik_bul',{bytes,opts,result:CUR.result,meta:CUR.meta,x,y},[bytes.buffer])}catch(e){toast('⚠ '+esc(e.message));return}
+ if(!r.ek){const v=prompt('Bu noktada delik bulunamadı.\nÇapını kumpasla ölçtüyseniz yazın (mm), program tam bu merkeze koysun:');const d=parseFloat((v||'').replace(',','.'));if(!(d>0))return;
+  r=await call('delik_bul',{bytes:null,opts,result:CUR.result,meta:CUR.meta,x,y,d})}
+ if(!r.ek)return;const L=(CUR.meta.ek_delik||[]).concat([r.ek]);await edit({ek_delik:L});
+ toast(ic('check',16)+(r.found?' Delik bulundu ve eklendi':' Delik elle eklendi')+' — silmek için dokunup ✕',4000)}
 async function kumpasKaydet(items){const ch=kumpasEkle(CUR.meta,items),[sx,sy]=ch.scale_xy;if((Math.abs(sx-1)>0.05||Math.abs(sy-1)>0.05)&&!confirm('Ölçek %5\'ten fazla değişecek. Emin misiniz?'))return;SEL=null;showK();await edit(ch);toast(ic('check',16)+' Kumpas ölçüsü uygulandı')}
 async function kumpasUygula(){const it=kumpasOku($('kpan'));if(!it.length){toast('Gerçek ölçüyü yazın');return}await kumpasKaydet(it)}
 async function kumpasSifirla(){await edit({scale:1,scale_xy:null,kumpas:[]})}
@@ -413,7 +428,7 @@ async function tekrarKes(){const v=prompt('Bu sefer kaç adet kesilecek?',CUR.me
 async function demoAc(){try{const b=await (await fetch('demo.jpg')).blob();newScan(new File([b],'demo.jpg',{type:'image/jpeg'}),{name:'Demo parça',customer:'Örnek müşteri',material:'Siyah sac',thickness:2,board:'A4'})}catch(e){toast('⚠ Demo açılamadı')}}
 const TUROPT={frame:()=>openFrames(),demo:()=>demoAc()};
 async function saveMeta(){const m=CUR.meta;m.name=$('f_name').value;m.customer=$('f_customer').value;m.material=$('f_material').value;m.qty=+$('f_qty').value||1;$('dTitle').textContent=m.name||'Parça';if(CUR.status=='hazir'&&CUR.result){CUR.final=await call('finalize',{result:CUR.result,meta:m});renderMeas()}await dbPut(CUR);loadList()}
-async function reproc(){const m=CUR.meta;if(CUR.kind=='3d'){m.thickness=$('f_thickness').value===''?null:(+$('f_thickness').value||null);await dbPut(CUR);renderMeas();showView();if($('f_board').value!=m.board)toast('3D taramada çerçeve değişikliği için yeniden tarayın');return}m.thickness=+$('f_thickness').value||0;m.board=$('f_board').value;m.complete=$('f_complete').value;m.golge=$('f_golge').checked;m.kenar=$('f_kenar').checked;m.altpiksel=$('f_altpiksel').checked;m.delik=$('f_delik').checked;m.tol=$('f_tol').value?+$('f_tol').value:null;VB=null;analyze(CUR)}
+async function reproc(){const m=CUR.meta;if(CUR.kind=='3d'){m.thickness=$('f_thickness').value===''?null:(+$('f_thickness').value||null);await dbPut(CUR);renderMeas();showView();if($('f_board').value!=m.board)toast('3D taramada çerçeve değişikliği için yeniden tarayın');return}m.thickness=+$('f_thickness').value||0;m.board=$('f_board').value;m.complete=$('f_complete').value;m.golge=$('f_golge').checked;m.kenar=$('f_kenar').checked;m.altpiksel=$('f_altpiksel').checked;m.delik=$('f_delik').checked;if(CUR.photo2)m.cift=$('f_cift').checked;m.tol=$('f_tol').value?+$('f_tol').value:null;VB=null;analyze(CUR)}
 async function delScan(){if(!CUR||!confirm('Silinsin mi? / Delete?'))return;await dbDel(CUR.id);history.back();closeDet();loadList()}
 // paylaş / indir
 function fname(ext){const m=CUR.meta,tr={'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','Ç':'C','Ğ':'G','İ':'I','Ö':'O','Ş':'S','Ü':'U'};
@@ -460,7 +475,7 @@ async function startFoto(){if(!navigator.mediaDevices||!navigator.mediaDevices.g
  $('cap').style.display='block';$('capRing').innerHTML='';$('capCnt').textContent='';$('capPts').innerHTML='';capMsg('Kamera açılıyor…','');
  let st=null;for(const v of [{facingMode:{ideal:'environment'},width:{ideal:4096},height:{ideal:3072}},{facingMode:'environment'},true]){try{st=await navigator.mediaDevices.getUserMedia({audio:false,video:v});break}catch(e){if(e&&e.name=='NotAllowedError')break}}
  if(!st){$('cap').style.display='none';$('cam').click();return}
- FCAP={st};FLV=null;const v=$('capV');v.srcObject=st;try{await v.play()}catch(e){}history.pushState({c:1},'');
+ FCAP={st};FLV=null;try{FCAP.caps=st.getVideoTracks()[0].getCapabilities?st.getVideoTracks()[0].getCapabilities():{}}catch(e){FCAP.caps={}}const v=$('capV');v.srcObject=st;try{await v.play()}catch(e){}history.pushState({c:1},'');
  const b=$('capDone');b.disabled=false;b.style.opacity=1;b.onclick=shootFoto;fotoBtn(null);guideLoop()}
 function fotoBtn(lv){const b=$('capDone');b.className='btn pri'+(lv=='warn'?' g-warn':lv=='bad'||!lv?' g-bad':'');b.style.cssText='width:100%;font-size:18px;padding:15px;justify-content:center';
  b.innerHTML=ic('camera',22)+' '+(lv=='ok'?'ÇEK':lv=='warn'?'ÇEK (uyarı var)':'Yine de çek')}
@@ -470,13 +485,18 @@ async function guideLoop(){while(FCAP){const v=$('capV');if(!ENG_OK){capMsg('Öl
   if(!FCAP)break;if(!r){await new Promise(q=>setTimeout(q,400));continue}
   capMsg(r.level=='ok'?ic('check',20)+' '+r.title:r.title,r.text);fotoBtn(r.level);
   if(r.level=='ok'&&FLV!='ok'&&navigator.vibrate)navigator.vibrate(30);FLV=r.level;
+  if(r.glare>0.004&&!FCAP.ev&&FCAP.caps&&FCAP.caps.exposureCompensation){FCAP.ev=1;try{const c=FCAP.caps.exposureCompensation;await FCAP.st.getVideoTracks()[0].applyConstraints({advanced:[{exposureMode:'continuous',exposureCompensation:Math.max(c.min,-1)}]});toast(ic('sun',16)+' Parlama için pozlama biraz kısıldı')}catch(e){}}
   $('capCnt').textContent=r.total?`${r.n}/${r.total} işaret`+(r.tilt!=null?` · ${Math.round(r.tilt)}° eğim`:''):'';
   $('capRing').innerHTML=cerceveMini(r,'cmap').replace(/^<svg[^>]*>|<\/svg>$/g,'');$('capRing').setAttribute('viewBox',(cerceveMini(r).match(/viewBox="([^"]+)"/)||[0,'0 0 1 1'])[1]);
   const cw=$('cap').clientWidth,ch=$('cap').clientHeight,sc=Math.min(cw/v.videoWidth,ch/v.videoHeight),ox=(cw-v.videoWidth*sc)/2,oy=(ch-v.videoHeight*sc)/2,col=r.level=='ok'?'#43d17a':r.level=='warn'?'#ffc24b':'#ff5a5a';
   const P=$('capPts');P.setAttribute('viewBox',`0 0 ${cw} ${ch}`);P.innerHTML=(r.pts||[]).map(p=>`<circle cx="${ox+p[0]*v.videoWidth*sc}" cy="${oy+p[1]*v.videoHeight*sc}" r="9" fill="none" stroke="${col}" stroke-width="3"/>`).join('')+(r.glare_at&&r.glare>0.004?`<circle cx="${ox+r.glare_at[0]*v.videoWidth*sc}" cy="${oy+r.glare_at[1]*v.videoHeight*sc}" r="34" fill="none" stroke="#ffc24b" stroke-width="3" stroke-dasharray="6 5"/>`:'');
   await new Promise(q=>setTimeout(q,250))}}
 async function shootFoto(){const F=FCAP;if(!F)return;const v=$('capV'),tr=F.st.getVideoTracks()[0];let bl=null;$('capDone').disabled=true;capMsg('Çekiliyor…','Kıpırdatmayın');
- try{if(window.ImageCapture)bl=await new ImageCapture(tr).takePhoto()}catch(e){bl=null}if(!bl)bl=await frameJpeg(v);navigator.vibrate&&navigator.vibrate(20);endFoto();newScan(new File([bl],'foto.jpg',{type:bl.type||'image/jpeg'}))}
+ try{const fm=(F.caps&&F.caps.focusMode)||[];if(fm.includes('single-shot')){await tr.applyConstraints({advanced:[{focusMode:'single-shot',pointsOfInterest:[{x:0.5,y:0.5}]}]});await new Promise(q=>setTimeout(q,450))}}catch(e){}
+ try{if(window.ImageCapture)bl=await new ImageCapture(tr).takePhoto()}catch(e){bl=null}if(!bl)bl=await frameJpeg(v);navigator.vibrate&&navigator.vibrate(20);
+ let b2=null;if(CFG.cift&&F.caps&&F.caps.torch){try{capMsg('Fener açılıyor…','Kıpırdatmayın, ikinci kare çekiliyor');await tr.applyConstraints({advanced:[{torch:true}]});await new Promise(q=>setTimeout(q,600));b2=await frameJpeg(v);await tr.applyConstraints({advanced:[{torch:false}]})}catch(e){b2=null}}
+ else if(CFG.cift&&!F.cifTost){F.cifTost=1;toast('Bu telefonda fener uygulamadan açılamıyor; tek fotoğraf çekildi')}
+ endFoto();newScan(new File([bl],'foto.jpg',{type:bl.type||'image/jpeg'}),b2?{_p2:b2}:null)}
 function endFoto(){if(!FCAP)return;FCAP.st.getTracks().forEach(t=>t.stop());FCAP=null;$('cap').style.display='none';$('capPts').innerHTML='';$('capRing').setAttribute('viewBox','-110 -110 220 220');$('capRing').innerHTML='';const b=$('capDone');b.className='btn pri';b.style.cssText='width:100%;opacity:.5';b.disabled=true;b.onclick=()=>stop3d(true);b.innerHTML='✓ '+t('finish');if(history.state&&history.state.c)history.back()}
 function frameJpeg(v){const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return new Promise(r=>c.toBlob(r,'image/jpeg',0.95))}
 async function shootBurst(){const B=BCAP;if(!B)return;const v=$('capV'),tr=B.st.getVideoTracks()[0];let ic=null;try{if(window.ImageCapture)ic=new ImageCapture(tr)}catch(e){}
@@ -529,10 +549,10 @@ function paperUI(k){const b=BOARDS.find(x=>x.key==k)||BOARDS[0],box=$('paperBox'
  $('paperKey').textContent=b.key;$('px_hint').textContent='('+b.span[0].toFixed(1)+')';$('py_hint').textContent='('+b.span[1].toFixed(1)+')';
  const v=(CFG.paper||{})[b.key]||[];$('s_px').value=v[0]??'';$('s_py').value=v[1]??'';$('s_px').placeholder=b.span[0].toFixed(1);$('s_py').placeholder=b.span[1].toFixed(1)}
 let PKEY=null;
-function openSet(){$('s_lang').value=L;$('s_board').value=CFG.board;paperUI(CFG.board);$('s_thk').value=CFG.thickness;$('s_mode').value=CFG.fmt;$('s_golge').checked=!!CFG.golge;$('s_kenar').checked=!!CFG.kenar;$('s_altpiksel').checked=!!CFG.altpiksel;$('s_delik').checked=!!CFG.delik;$('sSet').style.display='flex'}
+function openSet(){$('s_lang').value=L;$('s_board').value=CFG.board;paperUI(CFG.board);$('s_thk').value=CFG.thickness;$('s_mode').value=CFG.fmt;$('s_golge').checked=!!CFG.golge;$('s_kenar').checked=!!CFG.kenar;$('s_altpiksel').checked=!!CFG.altpiksel;$('s_delik').checked=!!CFG.delik;$('s_cift').checked=!!CFG.cift;$('sSet').style.display='flex'}
 function saveSet(){if(PKEY){const b=BOARDS.find(x=>x.key==PKEY),x=parseFloat(($('s_px').value+'').replace(',','.')),y=parseFloat(($('s_py').value+'').replace(',','.'));CFG.paper=CFG.paper||{};
   if(x>0&&y>0){const sx=x/b.span[0],sy=y/b.span[1];if(sx<0.85||sx>1.15||sy<0.85||sy>1.15){alert(t('paper_bad'));return}CFG.paper[PKEY]=[x,y]}else delete CFG.paper[PKEY]}
- CFG.board=$('s_board').value;CFG.thickness=+$('s_thk').value||0;CFG.fmt=$('s_mode').value;CFG.golge=$('s_golge').checked;CFG.kenar=$('s_kenar').checked;CFG.altpiksel=$('s_altpiksel').checked;CFG.delik=$('s_delik').checked;localStorage.setItem('cfg',JSON.stringify(CFG));closeS();toast('✓')}
+ CFG.board=$('s_board').value;CFG.thickness=+$('s_thk').value||0;CFG.fmt=$('s_mode').value;CFG.golge=$('s_golge').checked;CFG.kenar=$('s_kenar').checked;CFG.altpiksel=$('s_altpiksel').checked;CFG.delik=$('s_delik').checked;CFG.cift=$('s_cift').checked;localStorage.setItem('cfg',JSON.stringify(CFG));closeS();toast('✓')}
 const paperOf=k=>(CFG.paper||{})[k]||null;
 function openFrames(){$('frList').innerHTML=BOARDS.map(b=>`<div class="mrow"><div><b>${esc(b.name)}</b></div><div style="display:flex;gap:6px">${b.kind=='kagit'?`<a class="btn sm" href="cerceve/${b.key}.pdf" download>PDF</a><a class="btn sm" href="cerceve/${b.key}_koyu.pdf" download>Koyu</a>`:''}<a class="btn sm" href="cerceve/${b.key}.dxf" download>DXF</a></div></div>`).join('')+`<div class="mrow"><div><b>${t('tp_name')}</b><br><small style="color:var(--mut)">${t('tp_d')}</small></div><div><a class="btn sm" href="cerceve/TEST_T1.dxf" download>DXF</a></div></div>`;$('sFr').style.display='flex'}
 function openMore(){$('sMore').style.display='flex'}
