@@ -156,6 +156,57 @@
   // ---------- G6: İMAJ MAKİNE marka bloğu
   W.markaHtml = (yol, kucuk) => `<div class="marka${kucuk ? ' k' : ''}"><img src="${yol}" alt="İMAJ MAKİNE"><a href="https://www.imajfiberlazer.com" target="_blank" rel="noopener">www.imajfiberlazer.com</a></div>`;
 
+
+  // ---------- K2: hata mesajı yerine çözüm kartı
+  W.cerceveMini = (D, cls) => {
+    if (!D || !D.dots) return '';
+    const seen = new Set(D.seen || []), [x0, y0, x1, y1] = D.window, r = Math.max(D.W, D.H) * 0.022;
+    const dots = D.dots.map((p, i) => `<circle cx="${p[0]}" cy="${D.H - p[1]}" r="${r}" class="${seen.has(i) ? 'mg' : 'mr'}"/>`).join('');
+    return `<svg class="${cls || 'cmini'}" viewBox="${-r * 2} ${-r * 2} ${D.W + r * 4} ${D.H + r * 4}"><rect x="0" y="0" width="${D.W}" height="${D.H}" rx="${r}" class="mpap"/><rect x="${x0}" y="${D.H - y1}" width="${x1 - x0}" height="${y1 - y0}" class="mwin"/>${dots}</svg>`;
+  };
+  W.cozumKart = (D, err, esc, retry) => {
+    const lv = D ? (D.level === 'ok' ? 'warn' : D.level) : 'bad';
+    const title = D && D.level !== 'ok' ? D.title : 'Ölçüm yapılamadı';
+    const text = D && D.level !== 'ok' ? D.text : 'Kağıdı düz zemine koyun, çerçevenin tamamı görünsün, telefonu kağıda paralel tutup tekrar çekin.';
+    const cnt = D && D.total ? `<small class="cz-n">${D.n}/${D.total} işaret görüldü</small>` : '';
+    return `<div class="cozum cz-${lv}">${W.cerceveMini(D)}<div class="cz-m"><b>${W.ic(lv === 'bad' ? 'x' : 'alert', 18)} ${esc(title)}</b><p>${esc(text)}</p>${cnt}` +
+      (retry ? `<button class="btn pri" onclick="${retry}">${W.ic('camera', 17)} Tekrar çek</button>` : '') +
+      `<details class="cz-d"><summary>Teknik ayrıntı</summary>${esc(err || '')}</details></div></div>`;
+  };
+
+  // ---------- K4: çizim üzerinde kumpas — dokun, gerçek ölçüyü yaz; iki eksen ayrı düzelir
+  W.kumpasEkle = (meta, items) => {
+    const s = +meta.scale || 1, xy = meta.scale_xy || [1, 1], swap = Math.round((meta.rot || 0) / 90) % 2 === 1;
+    const L = (meta.kumpas || []).slice();
+    for (const it of items) {
+      let k = it.k;
+      if (k === 'w') k = swap ? 'y' : 'x'; else if (k === 'h') k = swap ? 'x' : 'y';
+      const f = k === 'd' ? s * Math.sqrt(xy[0] * xy[1]) : k === 'x' ? s * xy[0] : s * xy[1];
+      L.push({ k, raw: it.shown / f, real: it.real });
+    }
+    const med = (a) => { a = a.slice().sort((p, q) => p - q); const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+    const rx = L.filter((e) => e.k !== 'y').map((e) => e.real / e.raw), ry = L.filter((e) => e.k !== 'x').map((e) => e.real / e.raw);
+    const sx = rx.length ? med(rx) : ry.length ? med(ry) : 1, sy = ry.length ? med(ry) : sx;
+    return { scale: 1, scale_xy: [sx, sy], kumpas: L };
+  };
+  const pct = (v) => (v >= 1 ? '+' : '−') + Math.abs((v - 1) * 100).toFixed(2).replace('.', ',') + '%';
+  W.kumpasOzet = (meta) => {
+    const L = meta.kumpas || [];
+    if (!L.length) return '';
+    const [sx, sy] = meta.scale_xy || [1, 1], ayri = Math.abs(sx - sy) > 1e-6;
+    return `<div class="kozet">${W.ic('ruler', 15)}<span>${L.length} kumpas ölçüsü · ${ayri ? 'yatay ' + pct(sx) + ' · dikey ' + pct(sy) : 'ölçek ' + pct(sx)}</span><button class="btn sm" onclick="kumpasSifirla()">Sıfırla</button></div>`;
+  };
+  W.kumpasPanel = (c, el, fmt) => {
+    if (!c) return '';
+    const e = c.entities, circ = e.length === 1 && e[0].type === 'circle';
+    let h = `<div class="kp-t">${W.ic('ruler', 16)} <b>Kumpasla ölçtüğünüz gerçek değer</b></div>`;
+    const inp = (k, lab, v) => `<label class="kp-r"><span>${lab} <b>${fmt(v)}</b></span><input type="text" inputmode="decimal" data-k="${k}" data-v="${v}" placeholder="${fmt(v)}"></label>`;
+    if (circ) h += inp('d', 'Ø', 2 * e[0].r);
+    else if (el) { const b = el.getBBox(); h += inp('w', 'Genişlik', b.width) + inp('h', 'Yükseklik', b.height); }
+    return h + `<div class="kp-b"><button class="btn pri sm" onclick="kumpasUygula()">Uygula</button><button class="btn sm" onclick="delSel()" style="color:var(--err)">${W.ic('trash', 15)} Sil</button></div>`;
+  };
+  W.kumpasOku = (root) => [...root.querySelectorAll('input[data-k]')].map((i) => ({ k: i.dataset.k, shown: +i.dataset.v, real: parseFloat((i.value || '').replace(',', '.')) })).filter((x) => x.real > 0);
+
   // ortak stiller
   const css = `.ic{vertical-align:-3px;flex:none}
 .conf{border-radius:14px;border:1px solid;margin:4px 0 12px;overflow:hidden}
@@ -213,6 +264,24 @@ html[data-tema=acik] .cam3d{background:linear-gradient(135deg,#fff1e8,#fff);colo
 html[data-tema=acik] .vtools button{background:#ffffffe6;color:var(--tx)}
 html[data-tema=acik] #capMsg small{color:#3d4652}
 html[data-tema=acik] .sheet,html[data-tema=acik] .modal{background:#0006}
+.cozum{display:flex;gap:14px;align-items:flex-start;border:1px solid;border-radius:14px;padding:13px;margin:4px 0 12px}
+.cz-bad{border-color:#ff5a5a66;background:#ff5a5a10}.cz-warn{border-color:#ffc24b66;background:#ffc24b10}
+.cmini{width:118px;flex:none}.cmini .mpap,#capRing .mpap{fill:#f4f4f2}.cmini .mwin,#capRing .mwin{fill:none;stroke:#9aa7b5;stroke-width:1;stroke-dasharray:4 3}
+#capRing .mg{fill:#1fa85a}#capRing .mr{fill:#e5484d}
+.cmini .mg,.cmap .mg{fill:#1fa85a}.cmini .mr,.cmap .mr{fill:#e5484d}
+.cz-m{flex:1;min-width:0}.cz-m b{display:flex;gap:6px;align-items:center;font-size:15.5px}.cz-bad .cz-m b{color:var(--err)}.cz-warn .cz-m b{color:var(--warn)}
+.cz-m p{margin:6px 0 8px;font-size:14px;line-height:1.4;color:var(--tx)}.cz-n{display:block;color:var(--mut);font-size:12px;margin-bottom:9px}
+.cz-d{margin-top:8px;color:var(--mut);font-size:11.5px}.cz-d summary{cursor:pointer}
+.kpan{position:absolute;left:10px;right:10px;bottom:10px;background:var(--pan);border:1px solid var(--acc);border-radius:14px;padding:11px 12px;box-shadow:0 8px 30px #0008;z-index:5;max-width:420px}
+.kp-t{display:flex;align-items:center;gap:7px;margin-bottom:8px}.kp-t small{color:var(--mut);margin-left:auto;font-size:11.5px}
+.kp-r{display:flex;align-items:center;gap:10px;margin:6px 0}.kp-r span{flex:1;color:var(--mut);font-size:13.5px}.kp-r span b{color:var(--tx);font-variant-numeric:tabular-nums}
+.kp-r input{width:110px!important;text-align:right;font-variant-numeric:tabular-nums}
+.kp-b{display:flex;gap:8px;margin-top:9px}.kp-b .btn{flex:1;justify-content:center}
+.kozet{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:0 0 10px}.kozet span{flex:1}
+.gonder{width:100%;justify-content:center;font-size:16px;padding:13px;margin:0 0 10px;font-weight:800;letter-spacing:.3px}
+.btn.pri.g-warn{background:var(--warn);border-color:var(--warn);color:#1a1300}.btn.pri.g-bad{background:var(--pan2);border-color:var(--err);color:var(--err)}
+html[data-tema=acik] #svg [stroke="#ffffff"]{stroke:#000}
+html[data-tema=acik] .kpan{box-shadow:0 8px 30px #0003}
 html[data-tema=acik] .lens{box-shadow:0 6px 24px #0005}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   W.temaUygula();

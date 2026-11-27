@@ -51,6 +51,10 @@ self.onmessage = async (ev) => {
     } else if (fn === "report") {
       const r = api.report(args.photo, args.overlay || null, JSON.stringify(args.result), JSON.stringify(args.meta), JSON.stringify(args.info));
       out = r.toJs ? r.toJs().slice() : r; if (r.destroy) r.destroy();
+    } else if (fn === "guide") {
+      out = JSON.parse(api.guide(args.buf, args.w, args.h, args.board, JSON.stringify(args.paper || null)));
+    } else if (fn === "diagnose") {
+      out = JSON.parse(api.diagnose(args.bytes, JSON.stringify(args.opts)));
     } else if (fn === "export") {
       out = api.export(JSON.stringify(args.drawing), args.fmt);
     }
