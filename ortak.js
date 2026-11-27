@@ -377,6 +377,8 @@ html[data-tema=acik] .kpan{box-shadow:0 8px 30px #0003}
 .arg{display:flex;align-items:center;gap:7px;margin:12px 2px 6px;color:var(--mut);font-size:13px}.arg b{color:var(--tx)}.arg small{margin-left:auto}
 .chip.ks{background:#7fd4ff1c;color:var(--acc2);border-color:#7fd4ff55}
 .kesk{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--pan2);border-radius:12px;padding:10px 12px;margin:0 0 12px}.kesk>div{flex:1}.kesk small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.fixbox{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.fixbox>b{font-size:13.5px}.fixbox>small{display:block;color:var(--mut);font-size:12px;margin:2px 0 4px}
+.tgl{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}.tgl input{width:20px!important;height:20px;margin-top:2px;accent-color:var(--acc);flex:none}.tgl span b{display:block;font-size:14px;font-weight:600}.tgl span small{color:var(--mut);font-size:12px;line-height:1.35}
 html[data-tema=acik] .lens{box-shadow:0 6px 24px #0005}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   W.temaUygula();
