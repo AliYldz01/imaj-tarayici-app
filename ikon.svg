@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#232a35"/><stop offset="1" stop-color="#11151c"/>
+    </linearGradient>
+    <linearGradient id="las" x1="0" x2="1">
+      <stop offset="0" stop-color="#ff6a2b" stop-opacity="0"/><stop offset=".5" stop-color="#ff6a2b"/>
+      <stop offset="1" stop-color="#ff6a2b" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="url(#bg)"/>
+  <!-- tarama çerçevesi köşeleri -->
+  <g fill="none" stroke="#ff6a2b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 44V22h22"/><path d="M84 22h22v22"/><path d="M106 84v22H84"/><path d="M44 106H22V84"/>
+  </g>
+  <!-- dişli: üst yarı katı (fotoğraf), alt yarı kesikli (çizim) -->
+  <g transform="translate(64 64)">
+    <path fill="#e9edf2" d="M-30 0a30 30 0 0 1 60 0h-9a21 21 0 0 0-42 0z"/>
+    <g fill="#e9edf2">
+      <rect x="-4.5" y="-37" width="9" height="10" rx="1.5"/>
+      <rect x="-4.5" y="-37" width="9" height="10" rx="1.5" transform="rotate(-45)"/>
+      <rect x="-4.5" y="-37" width="9" height="10" rx="1.5" transform="rotate(45)"/>
+      <rect x="-4.5" y="-37" width="9" height="10" rx="1.5" transform="rotate(-90)"/>
+      <rect x="-4.5" y="-37" width="9" height="10" rx="1.5" transform="rotate(90)"/>
+    </g>
+    <path fill="none" stroke="#7fd4ff" stroke-width="3" stroke-dasharray="5 4"
+          d="M-30 0a30 30 0 0 0 60 0M-21 0a21 21 0 0 0 42 0"/>
+    <circle r="7" fill="#11151c" stroke="#7fd4ff" stroke-width="3"/>
+  </g>
+  <!-- lazer tarama çizgisi -->
+  <rect x="14" y="62" width="100" height="4" rx="2" fill="url(#las)"/>
+</svg>

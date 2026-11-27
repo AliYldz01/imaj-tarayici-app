@@ -1,0 +1,56 @@
+// İMAJ TARAYICI — ölçüm motoru (Python/Pyodide) arka plan işçisi (modül worker)
+import { loadPyodide } from "./pyodide/pyodide.mjs";
+const V = new URL(import.meta.url).search.slice(1) || "1";
+let py = null, api = null;
+const post = (m) => self.postMessage(m);
+
+async function boot() {
+  post({ t: "status", s: "load", p: 5 });
+  py = await loadPyodide({ indexURL: new URL("pyodide/", self.location).href });
+  post({ t: "status", s: "load", p: 35 });
+  await py.loadPackage(["numpy", "opencv-python", "shapely"], {
+    messageCallback: () => {}, errorCallback: (e) => post({ t: "log", m: String(e) }),
+  });
+  post({ t: "status", s: "load", p: 85 });
+  const zip = await (await fetch("motor.zip?v=" + V)).arrayBuffer();
+  py.unpackArchive(zip, "zip", { extractDir: "/home/pyodide/motor" });
+  py.runPython("import sys; sys.path.insert(0, '/home/pyodide/motor')");
+  api = py.pyimport("core.webapi");
+  post({ t: "status", s: "ready", p: 100 });
+}
+const ready = boot().catch((e) => post({ t: "status", s: "error", m: String(e) }));
+
+self.onmessage = async (ev) => {
+  const { id, fn, args } = ev.data;
+  try {
+    await ready;
+    if (!api) throw new Error("Motor yüklenemedi");
+    let out;
+    if (fn === "analyze") {
+      const r = api.analyze(args.bytes, JSON.stringify(args.opts));
+      const [js, jpg, thumb] = r.toJs();
+      r.destroy();
+      out = { result: JSON.parse(js), overlay: jpg.slice(), thumb: thumb.slice() };
+    } else if (fn === "finalize") {
+      out = JSON.parse(api.finalize(JSON.stringify(args.result), JSON.stringify(args.meta)));
+    } else if (fn === "live") {
+      out = JSON.parse(api.live(args.buf, args.w, args.h, args.board));
+    } else if (fn === "views") {
+      const fr = args.frames.map((f) => [f.buf, f.w, f.h]);
+      const r = api.analyze_views(py.toPy(fr), JSON.stringify(args.opts));
+      const a = r.toJs(); r.destroy();
+      out = { result: JSON.parse(a[0]), overlay: a[1].slice(), side: a[2].slice(), thumb: a[3].slice(), photo: a[4].slice(), stl: a[5].slice() };
+    } else if (fn === "stl") {
+      const r = api.stl(JSON.stringify(args.drawing), JSON.stringify(args.model3d || null), JSON.stringify(args.meta), args.stl || null);
+      out = r.toJs ? r.toJs().slice() : r; if (r.destroy) r.destroy();
+    } else if (fn === "export") {
+      out = api.export(JSON.stringify(args.drawing), args.fmt);
+    }
+    post({ id, ok: true, out });
+  } catch (e) {
+    let m = String(e && e.message || e);
+    const k = m.lastIndexOf("Error: ");
+    if (m.includes("Traceback")) m = m.slice(k >= 0 ? k + 7 : 0).trim().split("\n")[0];
+    post({ id, ok: false, err: m });
+  }
+};
