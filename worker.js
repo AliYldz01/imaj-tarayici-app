@@ -34,7 +34,7 @@ self.onmessage = async (ev) => {
     } else if (fn === "finalize") {
       out = JSON.parse(api.finalize(JSON.stringify(args.result), JSON.stringify(args.meta)));
     } else if (fn === "live") {
-      out = JSON.parse(api.live(args.buf, args.w, args.h, args.board));
+      out = JSON.parse(api.live(args.buf, args.w, args.h, args.board, JSON.stringify(args.paper || null)));
     } else if (fn === "views") {
       const fr = args.frames.map((f) => [f.buf, f.w, f.h]);
       const r = api.analyze_views(py.toPy(fr), JSON.stringify(args.opts));
