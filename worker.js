@@ -43,6 +43,10 @@ self.onmessage = async (ev) => {
     } else if (fn === "stl") {
       const r = api.stl(JSON.stringify(args.drawing), JSON.stringify(args.model3d || null), JSON.stringify(args.meta), args.stl || null);
       out = r.toJs ? r.toJs().slice() : r; if (r.destroy) r.destroy();
+    } else if (fn === "burst") {
+      const r = api.analyze_burst(py.toPy(args.frames), JSON.stringify(args.opts));
+      const [js, jpg, thumb, photo] = r.toJs(); r.destroy();
+      out = { result: JSON.parse(js), overlay: jpg.slice(), thumb: thumb.slice(), photo: photo.slice() };
     } else if (fn === "report") {
       const r = api.report(args.photo, args.overlay || null, JSON.stringify(args.result), JSON.stringify(args.meta), JSON.stringify(args.info));
       out = r.toJs ? r.toJs().slice() : r; if (r.destroy) r.destroy();
