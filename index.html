@@ -86,11 +86,12 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 #capOk{flex:1}
 .flash{animation:fl .35s}@keyframes fl{from{box-shadow:inset 0 0 0 9999px #43d17a55}to{box-shadow:none}}
 </style>
+<script src="ortak.js"></script>
 </head>
 <body>
 <div class="wrap" id="home">
   <header><img src="ikon.svg" alt=""><h1>İMAJ <span>TARAYICI</span></h1>
-    <button class="ib" onclick="openSet()" aria-label="Ayarlar"><i data-ic="gear" data-s="20"></i></button></header>
+    <button class="ib" data-tema-btn onclick="toast(temaDegistir())" aria-label="Tema" style="margin-left:auto"></button><button class="ib" onclick="openSet()" aria-label="Ayarlar"><i data-ic="gear" data-s="20"></i></button></header>
   <div class="eng" id="eng"><span id="engT" data-t="eng_load">Ölçüm motoru hazırlanıyor… (ilk açılışta ~25 MB indirilir, sonra internetsiz çalışır)</span><div class="bar"><i id="engB"></i></div></div>
   <button class="cam" onclick="$('cam').click()">
     <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.6l1.3-2h7.2l1.3 2h1.6A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -113,6 +114,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
   <p class="ttl" data-t="archive">Arşiv</p>
   <input type="text" id="q" data-tp="search" placeholder="Ara: müşteri, parça…" oninput="renderList()" style="margin-bottom:10px">
   <div id="list"></div>
+  <div data-marka="k" style="margin:26px auto 8px;max-width:240px"></div>
 </div>
 
 <div id="det">
@@ -126,7 +128,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
       <button data-v="photo" onclick="setView('photo')" data-t="t_photo">Fotoğraf</button></div>
     <div class="viewer" id="viewer">
       <svg id="svg"></svg><img id="ph" alt="" style="display:none"><div id="v3d" style="display:none;position:absolute;inset:0"></div>
-      <div class="busy" id="busy" style="display:none"><div class="spin"></div><div id="busyT"></div></div>
+      <div class="busy" id="busy" style="display:none"><div class="spin"></div><div id="busyT"></div><div id="busyS" style="width:100%"></div></div>
       <div class="vtools" id="vt"><button onclick="fitV()" title="Sığdır"><i data-ic="fit"></i></button><button id="bD" class="on" onclick="DIMS=!DIMS;this.classList.toggle('on',DIMS);drawSvg()" title="Ölçüler"><i data-ic="dims"></i></button>
         <button onclick="edit({rot:((CUR.meta.rot||0)+90)%360})" title="90°"><i data-ic="rotate"></i></button><button onclick="edit({mirror:!CUR.meta.mirror})" title="Ayna"><i data-ic="mirror"></i></button>
         <button id="bDel" onclick="delSel()" style="display:none;color:var(--err)" title="Seçili konturu sil">✕</button></div>
@@ -149,6 +151,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 
 <div class="sheet" id="sSet"><div class="in">
   <h3 data-t="settings">Ayarlar</h3>
+  <div data-marka style="margin:4px 0 12px"></div>
   <label data-t="lang">Dil</label><select id="s_lang" onchange="setLang(this.value)"><option value="tr">Türkçe</option><option value="en">English</option><option value="ar">العربية</option></select>
   <label data-t="defboard">Varsayılan çerçeve</label><select id="s_board" onchange="paperUI(this.value)"></select>
   <div id="paperBox" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px">
@@ -195,7 +198,6 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 <div class="toast" id="toast"></div>
 
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script src="ortak.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from './OrbitControls.js';
@@ -214,7 +216,7 @@ window.show3d=(buf,key)=>{if(!R3)init3d();if(R3.key===key)return;R3.key=key;cons
  cam.up.set(0,0,1);cam.position.set(c.x+D*0.9,c.y-D*1.3,c.z+D*1.0);ctl.target.copy(c);ctl.update()};
 </script>
 <script>
-const APPV="0.9.0";
+const APPV="0.10.0";
 const BOARDS=[{key:"A4",name:"A4 kağıt çerçeve (yazıcı)",kind:"kagit",span:[259,172]},{key:"A3",name:"A3 kağıt çerçeve (yazıcı)",kind:"kagit",span:[378,255]},{key:"A4SAC",name:"A4 sac çerçeve (lazerde kes, 2 mm) — en kesin",kind:"sac"},{key:"A3SAC",name:"A3 sac çerçeve (lazerde kes, 2 mm) — en kesin",kind:"sac"},{key:"MASA1200",name:"Işık masası 1200x800 sac çerçeve",kind:"sac"}];
 const T={en:{burst:"Burst (5 frames)",c_ok:"Ready to cut",c_t:"Cut check",p_found:"parts found",p_d:"Save each part as a separate record and DXF? You can then set name, qty and material per part.",p_btn:"Save parts separately",p_done:"parts saved separately",b_msg:"Hold the phone still",b_sub:"Keep the frame in view · 5 frames will be merged",b_shoot:"Shoot (5 frames)",v_ok:"✓ Setup is accurate",v_warn:"⚠ Please check",v_bad:"✕ Setup error — adjust and retry",v_found:"Test plate recognised",v_mir:"placed upside down",v_worst:"Worst deviation",v_scale:"scale",i_t:"Design intent",i_apply:"Apply",i_on:"corrections applied — DXF uses this (grey dashed = measured)",i_off:"suggested corrections",w_x:"Width",w_y:"Height",rep_btn:"Wrong dimension? Report",rep_t:"Wrong dimension — report",rep_d:"Pick the wrong dimension and type the real value measured with a caliper. Photo, result and values are packed into one file; send it to İMAJ via WhatsApp. The program learns from it.",rep_add:"Add dimension",rep_note:"Note (optional)",rep_send:"Pack and send",rep_empty:"Enter at least one real value or a note",tp_name:"Test plate T1 (setup check)",tp_d:"120 × 80 mm, 2 mm steel. Cut it on the laser, put it in the frame and shoot; the app recognises it and reports accuracy.",paper_t:"Paper scale correction",paper_d:"Printers may print the frame slightly smaller/larger. On the printed sheet, measure between the centres of the big corner dots with a ruler. Leave empty to assume 100%.",paper_x:"Horizontal",paper_y:"Vertical",paper_bad:"These values are too far from expected (±15%). Make sure you measured the right dots.",scan3d:"3D SCAN",scan3d_d:"Thickness + 3D model · the app guides you",finish:"Finish and calculate",t_side:"Side",eng_load:"Preparing the measuring engine… (~25 MB on first launch, then works offline)",eng_ok:"Measuring engine ready ✓ (works offline)",shoot:"TAKE PHOTO",gallery:"Choose from gallery",frames:"Frame",tipt:"Tips for accurate dimensions",tip1:"Keep all 4 frame corners and the big dots in view.",tip2:"Hold the phone straight above the part, parallel to the table.",tip3:"Turn the light table on; no shadows on the part.",tip4:"No zoom, flash off, tap the screen to focus.",tip5:"Keep the part inside the frame window, not touching the edge.",tip7:"<b>Keep the paper flat:</b> tape its corners to the table. For best accuracy cut the <b>A4 steel frame</b> on the laser (Frame → A4 steel → DXF); steel does not curl and has no printer error.",archive:"Archive",search:"Search: customer, part…",t_draw:"Drawing",t_check:"Check",t_photo:"Photo",part:"Part info",pname:"Part name",cust:"Customer",mat:"Material",qty:"Qty",thk:"Thickness (mm)",frame:"Frame",gear:"Gear completion",g_auto:"Automatic",g_all:"Equalize teeth",g_off:"Off",smooth:"Smoothing",share:"Share DXF",dl:"Download",settings:"Settings",lang:"Language",defboard:"Default frame",defthk:"Default thickness (mm)",dxfmode:"DXF format",m_poly:"Closed polylines (recommended for CypCut / nesting)",m_ent:"Separate lines and arcs",cancel:"Cancel",ok:"Save",frames_t:"Reference frames",frames_d:"Dimensions are taken from these dots. Print the paper one at 100% (actual size) and check its 100 mm ruler. Cut the steel one on the laser.",close:"Close",more:"Other outputs",sendphoto:"Share photo (to computer)",
  size:"Size",area:"Area",circles:"Circles / holes",caliper:"Caliper",calq:"Calibration",dots:"dots",proc:"Drawing…",err:"Error",ready:"Ready",acc:"Est. accuracy",gearok:"Gear completed",teeth:"teeth",broken:"broken teeth rebuilt",module:"module",entered:"Enter the real value measured with the caliper (mm):",parts:"parts",waitEng:"Waiting for the engine…",nopart:"No part found"},
@@ -234,7 +236,7 @@ const CFG=Object.assign({board:'A4',thickness:2,fmt:'dxf'},JSON.parse(localStora
 
 // ---------- motor (worker)
 let ENG_OK=false;const W=new Worker('worker.js?'+APPV,{type:'module'});let RQ=0;const PEND={};
-W.onmessage=e=>{const d=e.data;if(d.t=='status'){if(d.s=='ready'){ENG_OK=true;$('eng').classList.add('ok');$('engT').textContent=t('eng_ok')}
+W.onmessage=e=>{const d=e.data;if(d.t=='step'){if(AN){AN.step=d.k;if(CUR&&CUR.id==AN.id)$('busyS').innerHTML=adimSerit(d.k)}return}if(d.t=='status'){if(d.s=='ready'){ENG_OK=true;$('eng').classList.add('ok');$('engT').textContent=t('eng_ok')}
   else if(d.s=='error'){$('engT').textContent='⚠ '+d.m}else $('engB').style.width=d.p+'%';return}
  if(d.t=='log')return;const p=PEND[d.id];if(!p)return;delete PEND[d.id];d.ok?p.res(d.out):p.rej(new Error(d.err))};
 const call=(fn,args,tr)=>new Promise((res,rej)=>{const id=++RQ;PEND[id]={res,rej};W.postMessage({id,fn,args},tr||[])});
@@ -262,7 +264,7 @@ async function newScan(f){if(!f)return;$('cam').value='';$('gal').value='';if((f
 async function newBurst(files){const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),status:'isleniyor',photo:files[0],burst:files,
   meta:{name:'',customer:'',material:'',qty:1,board:CFG.board,thickness:CFG.thickness,tol:null,complete:'auto',scale:1,rot:0,mirror:false,removed:[]}};
  await dbPut(o);LIST.unshift(o);renderList();openDet(o.id);analyze(o)}
-async function analyze(o){o.status='isleniyor';o.error=null;await dbPut(o);if(CUR&&CUR.id==o.id)showView();
+let AN=null;async function analyze(o){o.status='isleniyor';o.error=null;o.step='cerceve';AN=o;await dbPut(o);if(CUR&&CUR.id==o.id)showView();
  try{const opts={board:o.meta.board,thickness:o.meta.thickness,tol:o.meta.tol,complete:o.meta.complete,paper:paperOf(o.meta.board)};let r;
   if(o.burst&&o.burst.length>1){const fr=[];for(const b of o.burst)fr.push(new Uint8Array(await b.arrayBuffer()));
    r=await call('burst',{frames:fr,opts},fr.map(x=>x.buffer));o.photo=new Blob([r.photo],{type:'image/jpeg'})}
@@ -280,7 +282,7 @@ function closeDet(){$('det').style.display='none';CUR=null;renderList()}
 window.onpopstate=()=>{if($('det').style.display=='block')closeDet()};
 function setView(v){VIEW=v;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));showView()}
 function showView(){const o=CUR;if(!o)return;const busy=o.status=='isleniyor';$('busy').style.display=busy?'flex':'none';
- $('busyT').textContent=ENG_OK?t('proc')+(o.kind=='3d'?' (3D: 20-90 sn)':''):t('waitEng');$('vt').style.display=VIEW=='draw'&&!busy?'flex':'none';
+ $('busyT').textContent=ENG_OK?t('proc')+(o.kind=='3d'?' (3D: 20-90 sn)':''):t('waitEng');$('busyS').innerHTML=busy&&o.kind!='3d'?adimSerit(ENG_OK?o.step||'cerceve':'foto'):'';$('vt').style.display=VIEW=='draw'&&!busy?'flex':'none';
  $('tabSide').style.display=o.side?'':'none';$('ph').style.touchAction=VIEW=='check'?'none':'';
  const ph=$('ph'),svg=$('svg'),v3=$('v3d');svg.style.display='none';ph.style.display='none';v3.style.display='none';
  const ok=o.status=='hazir'&&o.final&&o.final.measure;
@@ -333,27 +335,27 @@ function fitV(){VB=null;drawSvg()}
  s.addEventListener('wheel',e=>{if(!VB)return;e.preventDefault();const k=e.deltaY>0?1.15:1/1.15,w=toW(e.clientX,e.clientY);VB.x=w[0]-(w[0]-VB.x)*k;VB.y=w[1]-(w[1]-VB.y)*k;VB.w*=k;VB.h*=k;drawSvg()},{passive:false})})();
 // ölçüler
 function renderMeas(){const o=CUR,box=$('meas');if(!o){box.innerHTML='';return}
- if(o.status=='hata'){box.innerHTML=`<div class="warn">${ic('alert',16)} ${esc(o.error)}</div>`;return}
+ if(o.status=='hata'){box.innerHTML=(o.step?adimSerit(o.step,true):'')+`<div class="warn">${ic('alert',16)} ${esc(o.error)}</div>`;return}
  if(o.status!='hazir'){box.innerHTML='';return}
  const R=o.result,M=o.final.measure;let h='';
  if(!M){box.innerHTML=`<div class="warn">${ic('alert',16)} ${t('nopart')}<br>${(R.warnings||[]).map(esc).join('<br>')}</div>`;return}
  const M3=R.model3d||{};const T3=M3.kind=='3d'?M3.height:(o.meta.thickness||M3.thickness);
- h+=confBadge(o.final.confidence,esc,true)+verifyCard(o.final.verify)+`<div class="big">${fmt(M.width)} × ${fmt(M.height)}${T3?' × '+fmt(T3):''} <small>mm</small></div>`;
- if(o.kind=='3d')h+=M3.kind=='3d'?`<div class="mrow"><span>Yükseklik (3D, yaklaşık)</span><b>${fmt(M3.height)} mm</b></div>`:`<div class="mrow"><span>KALINLIK (ölçülen)</span><b style="color:var(--ok);font-size:18px">${M3.thickness!=null?fmt(M3.thickness)+' mm':'—'}</b></div><div class="mrow"><span>Kareler</span><b>${M3.n_views} (üst ${M3.n_top}, yan ${M3.n_side})</b></div>`;
+ h+=confBadge(o.final.confidence,esc,true)+verifyCard(o.final.verify)+`<div class="big">${fmt(M.width)}<span class="x">×</span>${fmt(M.height)}${T3?'<span class="x">×</span>'+fmt(T3):''} <small>mm</small></div>`;
+ if(o.kind=='3d')h+=M3.kind=='3d'?`<div class="mrow"><span>Yükseklik (3D, yaklaşık)</span><b>${fmt(M3.height)} <span class="u">mm</span></b></div>`:`<div class="mrow"><span>KALINLIK (ölçülen)</span><b style="color:var(--ok);font-size:18px">${M3.thickness!=null?fmt(M3.thickness)+' mm':'—'}</b></div><div class="mrow"><span>Kareler</span><b>${M3.n_views} (üst ${M3.n_top}, yan ${M3.n_side})</b></div>`;
  const acc=Math.max(0.05,R.calib.rms_mm*2+0.6/R.info.px_per_mm);
- h+=`<div class="mrow"><span>${t('acc')}</span><b>± ${fmt(acc,2)} mm</b></div><div class="mrow"><span>${t('area')}</span><b>${fmt(M.area_mm2/100,1)} cm²</b></div>
- <div class="mrow"><span>${t('calq')}</span><b>${R.calib.n_dots} ${t('dots')} · ${fmt(R.info.px_per_mm,1)} px/mm</b></div>`;
+ h+=`<div class="mrow"><span>${t('acc')}</span><b>± ${fmt(acc,2)} <span class="u">mm</span></b></div><div class="mrow"><span>${t('area')}</span><b>${fmt(M.area_mm2/100,1)} <span class="u">cm²</span></b></div>
+ <div class="mrow"><span>${t('calq')}</span><b>${R.calib.n_dots} ${t('dots')} · ${fmt(R.info.px_per_mm,1)} <span class="u">px/mm</span></b></div>`;
  if(M.n_parts>1)h+=`<div class="mrow"><span>${t('parts')}</span><b>${M.n_parts}</b></div>`;
  if(o.meta.scale&&o.meta.scale!=1)h+=`<div class="mrow"><span>${t('caliper')}</span><b>× ${o.meta.scale.toFixed(5)} <a href="#" onclick="edit({scale:1});return false" style="color:var(--acc2)">${ic('undo',15)}</a></b></div>`;
  (R.completions||[]).forEach(g=>h+=`<div class="good">${ic('gear',16)} ${t('gearok')}: ${g.z} ${t('teeth')}, ${t('module')} ≈ ${fmt(g.module,2)}${g.broken.length?`<br>${g.broken.length} ${t('broken')}`:''}</div>`);
  (R.warnings||[]).forEach(w=>h+=`<div class="warn">${ic('alert',16)} ${esc(w)}</div>`);
  h+=partsCard(o.final.parts)+cutCard(o.final.cutcheck,o.meta.thickness)+intentCard(o.final.intent,o.meta.intent);
  if(M.circles.length){h+=`<p class="ttl">${t('circles')}</p>`;const grp={};M.circles.forEach(c=>{const k=c.d.toFixed(2);grp[k]=(grp[k]||0)+1});
-  Object.entries(grp).sort((a,b)=>b[0]-a[0]).forEach(([d,n])=>h+=`<div class="mrow"><span>${n} ×</span><b style="flex:1">Ø ${fmt(+d)} mm</b><button class="btn sm" onclick="caliper(${d})">${ic('ruler',16)} ${t('caliper')}</button></div>`)}
+  Object.entries(grp).sort((a,b)=>b[0]-a[0]).forEach(([d,n])=>h+=`<div class="mrow"><span>${n} ×</span><b style="flex:1">Ø ${fmt(+d)} <span class="u">mm</span></b><button class="btn sm" onclick="caliper(${d})">${ic('ruler',16)} ${t('caliper')}</button></div>`)}
  h+=`<div class="mrow"><span>${t('size')} X</span><button class="btn sm" onclick="caliper(${M.width})">${ic('ruler',16)} ${t('caliper')}</button></div>`;
  box.innerHTML=h}
 function verifyCard(v){if(!v)return'';const T={ok:t('v_ok'),warn:t('v_warn'),bad:t('v_bad')},f=x=>(x>=0?'+':'')+fmt(x,2);
- return `<div class="vcard ${v.status}"><h4>${T[v.status]}</h4><div>${t('v_found')}${v.mirrored?' ('+t('v_mir')+')':''}. ${t('v_worst')} <b>${fmt(v.worst,2)} mm</b> · ${t('v_scale')} ${f((v.scale-1)*100)} %</div>
+ return `<div class="vcard ${v.status}"><h4>${T[v.status]}</h4><div>${t('v_found')}${v.mirrored?' ('+t('v_mir')+')':''}. ${t('v_worst')} <b>${fmt(v.worst,2)} <span class="u">mm</span></b> · ${t('v_scale')} ${f((v.scale-1)*100)} %</div>
  <table>${v.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${fmt(r.measured,2)}</td><td>${f(r.err)}</td></tr>`).join('')}</table>${v.advice.map(a=>`<div style="margin-top:6px;font-size:13.5px">→ ${esc(a)}</div>`).join('')}</div>`}
 function cutCard(cc,thk){if(!cc)return'';const w=cc.filter(x=>x.level=='warn'),i=cc.filter(x=>x.level!='warn');
  if(!w.length)return `<div class="good">${ic('check',16)} ${t('c_ok')}${thk?' ('+fmt(thk,1)+' mm)':''}</div>`+i.map(x=>`<div style="color:var(--mut);font-size:13px;margin:4px 2px">ℹ ${esc(x.text)}</div>`).join('');
@@ -489,7 +491,7 @@ function openFrames(){$('frList').innerHTML=BOARDS.map(b=>`<div class="mrow"><di
 function openMore(){$('sMore').style.display='flex'}
 // başlat
 (()=>{const o=BOARDS.map(b=>`<option value="${b.key}">${esc(b.name)}</option>`).join('');$('f_board').innerHTML=o;$('s_board').innerHTML=o;$('ver').textContent='v'+APPV;
- setLang(L);applyIcons();attachLens($('ph'),()=>VIEW=='check'&&CUR&&CUR.status=='hazir');loadList();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ setLang(L);applyIcons();temaUygula();document.querySelectorAll('[data-marka]').forEach(e=>e.innerHTML=markaHtml('imaj-logo.png',e.dataset.marka=='k'));attachLens($('ph'),()=>VIEW=='check'&&CUR&&CUR.status=='hazir');loadList();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()})();
 </script>
 </body>

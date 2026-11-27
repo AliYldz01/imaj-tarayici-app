@@ -16,6 +16,7 @@ async function boot() {
   py.unpackArchive(zip, "zip", { extractDir: "/home/pyodide/motor" });
   py.runPython("import sys; sys.path.insert(0, '/home/pyodide/motor')");
   api = py.pyimport("core.webapi");
+  api.set_progress((k) => post({ t: "step", k }));
   post({ t: "status", s: "ready", p: 100 });
 }
 const ready = boot().catch((e) => post({ t: "status", s: "error", m: String(e) }));

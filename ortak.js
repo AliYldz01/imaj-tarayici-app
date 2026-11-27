@@ -8,7 +8,7 @@
     cube: '<path d="M12 2.8 20.2 7.4v9.2L12 21.2l-8.2-4.6V7.4z"/><path d="M3.8 7.4 12 12l8.2-4.6M12 12v9.2"/>',
     image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.7"/><path d="m21 16-5-5-9 9"/>',
     frame: '<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7.5" y="7.5" width="9" height="9" rx="1"/><path d="M3 7.5h2M3 12h2M3 16.5h2M19 7.5h2M19 12h2M19 16.5h2"/>',
-    gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+    gear: '<path d="M19.15 10.55L21.52 10.76L21.52 13.24L19.15 13.45L18.08 16.03L19.61 17.85L17.85 19.61L16.03 18.08L13.45 19.15L13.24 21.52L10.76 21.52L10.55 19.15L7.97 18.08L6.15 19.61L4.39 17.85L5.92 16.03L4.85 13.45L2.48 13.24L2.48 10.76L4.85 10.55L5.92 7.97L4.39 6.15L6.15 4.39L7.97 5.92L10.55 4.85L10.76 2.48L13.24 2.48L13.45 4.85L16.03 5.92L17.85 4.39L19.61 6.15L18.08 7.97z"/><circle cx="12" cy="12" r="3"/>',
     trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
     ruler: '<path d="M3 15.5 15.5 3 21 8.5 8.5 21z"/><path d="m7 11.5 2 2M10 8.5l1.5 1.5M13 5.5l2 2M5.5 14l1.2 1.2"/>',
@@ -31,6 +31,9 @@
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
     undo: '<path d="M9 7 4.5 11.5 9 16"/><path d="M5 11.5h9.5a5 5 0 0 1 0 10H11"/>',
     folder: '<path d="M3 7.5A2 2 0 0 1 5 5.5h4.5l2 2.5H19a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    auto: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17A8.5 8.5 0 0 0 12 3.5z" fill="currentColor"/>',
     zoom: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 10.5h5M10.5 8v5"/>',
   };
   W.ic = (n, s) => `<svg class="ic" viewBox="0 0 24 24" width="${s || 18}" height="${s || 18}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
@@ -121,6 +124,38 @@
     img.addEventListener('pointerleave', hide);
     img.addEventListener('pointercancel', hide);
   };
+
+  // ---------- G5: atölye modu (açık tema) — oto / koyu / açık
+  const TEMA_AD = { oto: 'Tema: telefona göre', koyu: 'Tema: koyu', acik: 'Tema: atölye (açık)' };
+  const mq = W.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
+  W.temaSec = () => { try { return localStorage.getItem('tema') || 'oto'; } catch (_) { return 'oto'; } };
+  W.temaUygula = () => {
+    const v = W.temaSec(), acik = v === 'acik' || (v === 'oto' && mq && mq.matches);
+    document.documentElement.dataset.tema = acik ? 'acik' : 'koyu';
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = acik ? '#f4f6f9' : '#0f1318';
+    document.querySelectorAll('[data-tema-btn]').forEach((b) => { b.innerHTML = W.ic(v === 'oto' ? 'auto' : v === 'acik' ? 'sun' : 'moon', 20); b.title = TEMA_AD[v]; });
+  };
+  W.temaDegistir = () => {
+    const sira = ['oto', 'acik', 'koyu'], v = sira[(sira.indexOf(W.temaSec()) + 1) % 3];
+    try { localStorage.setItem('tema', v); } catch (_) {}
+    W.temaUygula(); return TEMA_AD[v];
+  };
+  if (mq && mq.addEventListener) mq.addEventListener('change', W.temaUygula);
+
+  // ---------- G7: işlem adımları şeridi
+  const ADIM = [['foto', 'Fotoğraf'], ['cerceve', 'Çerçeve'], ['kenar', 'Kenarlar'], ['cizim', 'Çizim'], ['hazir', 'Hazır']];
+  W.adimSerit = (k, hata) => {
+    const i = Math.max(0, ADIM.findIndex((a) => a[0] === (k || 'cerceve')));
+    return `<div class="adim${hata ? ' hata' : ''}">` + ADIM.map((a, j) => {
+      const st = j < i ? 'ok' : j === i ? (hata ? 'bad' : k === 'hazir' ? 'ok' : 'on') : '';
+      const ico = st === 'ok' ? W.ic('check', 13) : st === 'bad' ? W.ic('x', 13) : '';
+      return (j ? `<i class="ad-cz${j <= i ? ' ok' : ''}"></i>` : '') + `<span class="ad ${st}"><b>${ico}</b><small>${a[1]}</small></span>`;
+    }).join('') + '</div>';
+  };
+
+  // ---------- G6: İMAJ MAKİNE marka bloğu
+  W.markaHtml = (yol, kucuk) => `<div class="marka${kucuk ? ' k' : ''}"><img src="${yol}" alt="İMAJ MAKİNE"><a href="https://www.imajfiberlazer.com" target="_blank" rel="noopener">www.imajfiberlazer.com</a></div>`;
+
   // ortak stiller
   const css = `.ic{vertical-align:-3px;flex:none}
 .conf{border-radius:14px;border:1px solid;margin:4px 0 12px;overflow:hidden}
@@ -133,6 +168,52 @@
 .conf li{display:flex;gap:7px;padding:6px 0;border-top:1px solid #ffffff12;align-items:flex-start;line-height:1.35}
 .conf li .ic{margin-top:1px}.r-ok .ic{color:var(--ok)}.r-warn .ic{color:var(--warn)}.r-bad .ic{color:var(--err)}.r-info .ic{color:var(--acc2)}
 .lens{position:absolute;display:none;width:150px;height:150px;border-radius:50%;border:2px solid var(--acc);box-shadow:0 6px 24px #000c;pointer-events:none;background-repeat:no-repeat;background-color:#000;z-index:6}
-.btn .ic,.ib .ic{pointer-events:none}`;
+.btn .ic,.ib .ic{pointer-events:none}
+.adim{display:flex;align-items:flex-start;justify-content:center;gap:0;margin:10px auto 4px;max-width:340px;width:100%}
+.adim .ad{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:52px}
+.adim .ad b{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;background:var(--pan)}
+.adim .ad small{font-size:11px;color:var(--mut);white-space:nowrap}
+.adim .ad.ok b{background:var(--ok);border-color:var(--ok);color:#fff}
+.adim .ad.on b{border-color:var(--acc);box-shadow:0 0 0 4px #ff6a2b33;animation:adnab 1.1s ease-in-out infinite}
+.adim .ad.on small{color:var(--tx);font-weight:700}
+.adim .ad.bad b{background:var(--err);border-color:var(--err);color:#fff}.adim .ad.bad small{color:var(--err);font-weight:700}
+.adim .ad-cz{flex:1;height:2px;background:var(--line);margin-top:11px;min-width:8px}.adim .ad-cz.ok{background:var(--ok)}
+@keyframes adnab{50%{box-shadow:0 0 0 7px #ff6a2b11}}
+.marka{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:12px 16px}
+.marka img{height:44px;width:auto}.marka.k img{height:30px}
+.marka a{color:#204B9B;font-weight:700;font-size:13px;text-decoration:none;letter-spacing:.2px}
+.num,.big,.rrow b,.mrow b{font-variant-numeric:tabular-nums}
+.u{color:var(--mut);font-weight:500;font-size:.78em}
+.big .x{color:var(--mut);font-weight:400;margin:0 .28em;font-size:.8em}
+.big small{color:var(--mut)}
+html[data-tema=acik] #svg [fill="#ff6a2b22"]{fill:#e0560f1c}
+html[data-tema=acik] .stat{background:#ffffffee}
+html[data-tema=acik]{--bg:#f4f6f9;--pan:#ffffff;--pan2:#eef1f5;--line:#d4dbe4;--tx:#121820;--mut:#56616e;--acc:#e0560f;--acc2:#0b6db3;--ok:#1b8f4a;--warn:#a86f00;--err:#cf2d2d;color-scheme:light}
+html[data-tema=acik] body{background:var(--bg);color:var(--tx)}
+html[data-tema=acik] .viewer,html[data-tema=acik] .view{background:#fff!important}
+html[data-tema=acik] #svg [fill="#0b0e12"],html[data-tema=acik] #svg [fill="#0f1318"]{fill:#fff}
+html[data-tema=acik] #svg [stroke="#0b0e12"]{stroke:#fff}
+html[data-tema=acik] #svg [stroke="#ff6a2b"]{stroke:#e0560f}
+html[data-tema=acik] #svg [fill="#ff6a2b24"]{fill:#e0560f1c}
+html[data-tema=acik] #svg [stroke="#7fd4ff"]{stroke:#0b6db3}
+html[data-tema=acik] #svg [fill="#7fd4ff"]{fill:#0b6db3}
+html[data-tema=acik] #svg [fill="#e8edf3"]{fill:#121820}
+html[data-tema=acik] #svg [stroke="#e8edf3"]{stroke:#121820}
+html[data-tema=acik] #svg [stroke="#6b7785"],html[data-tema=acik] #svg g[stroke="#6b7785"] line{stroke:#a3adb9}
+html[data-tema=acik] #svg [stroke="#9aa7b5"]{stroke:#6b7785}
+html[data-tema=acik] #svg [stroke="#8fa3b5"]{stroke:#56616e}
+html[data-tema=acik] #svg [fill="#8fa3b5"]{fill:#56616e}
+html[data-tema=acik] #svg [fill="#ffb38a"]{fill:#b54708}
+html[data-tema=acik] #svg [stroke="#fff"]{stroke:#000}
+html[data-tema=acik] #svg [stroke="#18202a"],html[data-tema=acik] #svg [stroke="#232b35"]{stroke:#e3e8ee}
+html[data-tema=acik] .conf-ok{background:#1b8f4a10}html[data-tema=acik] .conf-warn{background:#a86f0010}html[data-tema=acik] .conf-bad{background:#cf2d2d10}
+html[data-tema=acik] .conf li{border-top-color:#00000012}
+html[data-tema=acik] select,html[data-tema=acik] textarea,html[data-tema=acik] input[type=text],html[data-tema=acik] input[type=number]{background:#fff;color:var(--tx)}
+html[data-tema=acik] .cam3d{background:linear-gradient(135deg,#fff1e8,#fff);color:#c2410c}
+html[data-tema=acik] .vtools button{background:#ffffffe6;color:var(--tx)}
+html[data-tema=acik] #capMsg small{color:#3d4652}
+html[data-tema=acik] .sheet,html[data-tema=acik] .modal{background:#0006}
+html[data-tema=acik] .lens{box-shadow:0 6px 24px #0005}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  W.temaUygula();
 })(window);
