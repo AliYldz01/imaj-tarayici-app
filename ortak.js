@@ -304,13 +304,21 @@
     'Siyah sac': { ac: ['golge', 'kenar'], zemin: 'beyaz kağıt çerçeve', not: 'koyu ve kalın: gölge en büyük hata kaynağı' },
   };
   const AD = { golge: 'Gölge düzeltmesi', kenar: 'Çerçeve kenar düzeltmesi', altpiksel: 'Alt-piksel kenar', delik: 'Deliklere ikinci bakış' };
+  // delikleri çizimdeki gibi grupla: yakın çaplar (en çok 0,05 mm ya da %0,5) tek satır; PCD çizim etiketinden
+  W.deGrup = (C, A) => {
+    const s = C.map((c) => ({ d: c.d, dis: c.hole === false })).sort((a, b) => b.d - a.d), G = [];
+    s.forEach((c) => { const g = G.find((g) => g.dis === c.dis && Math.abs(g.d - c.d) <= Math.max(0.05, 0.005 * g.d)); if (g) { g.t += c.d; g.n++; g.d = g.t / g.n; } else G.push({ d: c.d, t: c.d, n: 1, dis: c.dis }); });
+    G.forEach((g) => { const a = (A || []).find((a) => a.n === g.n && Math.abs(a.d - g.d) <= Math.max(0.06, 0.006 * g.d)); if (a) { g.d = a.d; if (a.pcd) g.pcd = a.pcd.D; } });
+    return G;
+  };
   W.profilKart = (meta, esc) => {
     const P = MALZ[meta.material];
     if (!P || meta.profil_gec === meta.material) return '';
     const eksik = P.ac.filter((k) => !meta[k]);
     if (!eksik.length) return '';
-    return `<div class="kesk">${W.ic('sparkle', 16)}<div><b>${esc(meta.material)} için önerilen ayar</b><small>${P.not} — açılsın: ${eksik.map((k) => AD[k]).join(', ')}. Zemin: ${P.zemin}.</small></div>` +
-      `<div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm pri" onclick="profilUygula()">Uygula</button><button class="btn sm" onclick="profilGec()">Geç</button></div></div>`;
+    return `<div class="kesk2"><div class="r1">${W.ic('sparkle', 16)}<span><b>${esc(meta.material)}</b> için önerilen ayar</span>` +
+      `<button class="btn sm pri" onclick="profilUygula()">Uygula</button><button class="btn sm" onclick="profilGec()" aria-label="Geç">✕</button></div>` +
+      `<details><summary>Neden?</summary><small>${P.not} — açılır: ${eksik.map((k) => AD[k]).join(', ')}.</small></details></div>`;
   };
   W.profilDegis = (meta) => { const P = MALZ[meta.material]; const o = {}; if (P) P.ac.forEach((k) => (o[k] = true)); return o; };
 
@@ -399,6 +407,7 @@ html[data-tema=acik] .kpan{box-shadow:0 8px 30px #0003}
 .arf-g{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);flex:1 1 100%}
 .arg{display:flex;align-items:center;gap:7px;margin:12px 2px 6px;color:var(--mut);font-size:13px}.arg b{color:var(--tx)}.arg small{margin-left:auto}
 .chip.ks{background:#7fd4ff1c;color:var(--acc2);border-color:#7fd4ff55}
+.kesk2{border:1px solid #ff6a2b55;background:#ff6a2b0d;border-radius:12px;padding:8px 10px;margin:10px 0}.kesk2 .r1{display:flex;align-items:center;gap:8px;font-size:14.5px}.kesk2 .r1 span{flex:1}.kesk2 .btn.sm{padding:7px 12px}.kesk2 summary{color:var(--mut);font-size:12.5px;cursor:pointer;margin-top:4px}.kesk2 small{display:block;color:var(--mut);font-size:12.5px;margin-top:4px}
 .kesk{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--pan2);border-radius:12px;padding:10px 12px;margin:0 0 12px}.kesk>div{flex:1}.kesk small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .fixbox{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.fixbox>b{font-size:13.5px}.fixbox>small{display:block;color:var(--mut);font-size:12px;margin:2px 0 4px}
 .tgl{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}.tgl input{width:20px!important;height:20px;margin-top:2px;accent-color:var(--acc);flex:none}.tgl span b{display:block;font-size:14px;font-weight:600}.tgl span small{color:var(--mut);font-size:12px;line-height:1.35}

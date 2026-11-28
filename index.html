@@ -87,49 +87,58 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 #capPts{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #capOk{flex:1}
 .flash{animation:fl .35s}@keyframes fl{from{box-shadow:inset 0 0 0 9999px #43d17a55}to{box-shadow:none}}
+.vseg{display:flex;gap:2px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:3px;margin:0 0 8px;overflow-x:auto}.vseg button{flex:1}
+.vseg button{border:0;background:none;padding:6px 9px;border-radius:7px;font-size:13px;color:var(--mut);white-space:nowrap;cursor:pointer}
+.vseg button.on{background:var(--pan2);color:var(--tx);font-weight:700}
+.dtabs{position:sticky;top:calc(57px + env(safe-area-inset-top));z-index:3;display:flex;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:4px;margin:14px 0 6px;box-shadow:0 6px 14px -10px #0008}
+.dtabs button{flex:1;border:0;background:none;padding:10px 4px;border-radius:9px;font-size:15.5px;color:var(--mut);cursor:pointer}
+.dtabs button.on{background:var(--pan2);color:var(--tx);font-weight:700}
+.dtabs span{color:var(--acc);font-weight:700}
+details.fixbox>summary{cursor:pointer;list-style:none}details.fixbox>summary::-webkit-details-marker{display:none}
+details.fixbox>summary b:after{content:" ›";color:var(--mut)}details.fixbox[open]>summary b:after{content:" ⌄"}
+.fixn{color:var(--acc);font-size:13px;font-weight:700;margin-left:6px}details.fixbox>summary small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.pcd{color:var(--mut);font-size:13px;font-weight:500}.mrow .dn{min-width:34px;color:var(--mut)}
+#measTop .big{margin-top:12px}
+.qrow{display:flex;gap:8px;margin-top:10px}.qrow button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--line);background:var(--pan);color:var(--tx);border-radius:14px;padding:11px 4px;font-size:14px;font-weight:600;cursor:pointer}
+.son{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}.son .sc{flex:0 0 150px;scroll-snap-align:start;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:8px;cursor:pointer}
+.son .sc img{width:100%;height:84px;object-fit:cover;border-radius:9px;background:var(--pan2);display:block}.son .sc b{display:block;font-size:14px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.son .sc small{color:var(--mut);font-size:12.5px}
+.tbar{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;background:var(--pan);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--mut);font-size:12px;padding:6px 0;cursor:pointer}.tbar button.on{color:var(--acc);font-weight:700}
+#home{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 </style>
 <script src="ortak.js"></script>
 </head>
 <body>
 <div class="wrap" id="home">
   <header><img src="ikon.svg" alt=""><h1>İMAJ <span>TARAYICI</span></h1>
-    <button class="ib" data-tema-btn onclick="toast(temaDegistir())" aria-label="Tema" style="margin-left:auto"></button><button class="ib" onclick="openSet()" aria-label="Ayarlar"><i data-ic="gear" data-s="20"></i></button></header>
+    <button class="ib" data-tema-btn onclick="toast(temaDegistir())" aria-label="Tema" style="margin-left:auto"></button></header>
+  <div id="hTara">
   <div class="eng" id="eng"><span id="engT" data-t="eng_load">Ölçüm motoru hazırlanıyor… (ilk açılışta ~25 MB indirilir, sonra internetsiz çalışır)</span><div class="bar"><i id="engB"></i></div></div>
   <button class="cam" onclick="startFoto()">
     <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.6l1.3-2h7.2l1.3 2h1.6A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="4"/></svg>
     <span data-t="shoot">FOTOĞRAF ÇEK</span></button>
   <input type="file" id="cam" accept="image/*" capture="environment" hidden>
   <input type="file" id="vid3d" accept="video/*" capture="environment" hidden>
-  <button class="cam3d" onclick="start3d()"><span style="display:flex"><i data-ic="cube" data-s="32"></i></span><span><span data-t="scan3d">3D TARA</span><small data-t="scan3d_d">Kalınlık + 3D model · uygulama sizi yönlendirir</small></span></button>
-  <div class="row"><button class="btn" onclick="startBurst()"><i data-ic="burst"></i> <span data-t="burst">Seri çek (5 kare)</span></button></div>
-  <div class="row"><button class="btn" onclick="$('gal').click()"><i data-ic="image"></i> <span data-t="gallery">Galeriden seç</span></button>
-    <button class="btn" onclick="openFrames()"><i data-ic="frame"></i> <span data-t="frames">Çerçeve</span></button></div>
-  <div class="row"><button class="btn" onclick="turAc(TUROPT)"><i data-ic="info"></i> Nasıl kullanılır?</button><button class="btn" onclick="demoAc()"><i data-ic="sparkle"></i> Demo ile dene</button></div>
   <input type="file" id="gal" accept="image/*,video/*" multiple hidden>
-  <details class="tips"><summary data-t="tipt">Doğru ölçü için ipuçları</summary><ul>
-    <li data-t="tip1">Çerçevenin 4 köşesi ve büyük noktaları kadrajda olsun.</li>
-    <li data-t="tip2">Telefonu parçanın tam üstünde, masaya paralel tutun.</li>
-    <li data-t="tip3">Işık masasını açın; parçanın gölgesi düşmesin.</li>
-    <li data-t="tip4">Zoom yapmayın, flaşı kapatın, netlemek için ekrana dokunun.</li>
-    <li data-t="tip5">Parça çerçevenin iç alanında olsun, kenara değmesin.</li>
-    <li data-t="tip6"><b>Parlak / galvaniz / krom parça:</b> "Koyu zemin" çerçeveyi basın (Çerçeve → Koyu) ya da parçanın altına siyah karton koyun. Program koyu zemini kendisi tanır.</li>
-    <li data-t="tip7"><b>Kağıt düz olsun:</b> köşelerinden masaya bantlayın. En kesin sonuç için <b>A4 sac çerçeveyi</b> lazerde kesin (Çerçeve → A4 sac → DXF); sac kıvrılmaz, yazıcı hatası olmaz.</li></ul></details>
+  <div class="qrow"><button onclick="start3d()"><i data-ic="cube" data-s="22"></i><span>3D tara</span></button><button onclick="startBurst()"><i data-ic="burst" data-s="22"></i><span>Seri çek</span></button><button onclick="$('gal').click()"><i data-ic="image" data-s="22"></i><span>Galeri</span></button></div>
+  <div id="sonWrap"><p class="ttl">Son parçalar</p><div class="son" id="son"></div></div>
+  <button class="btn" id="tumAr" onclick="hTab('arsiv')" style="width:100%;margin-top:12px">Tüm arşiv ›</button>
+  </div>
+  <div id="hArsiv" style="display:none">
   <p class="ttl" data-t="archive">Arşiv</p>
   <input type="text" id="q" data-tp="search" placeholder="Ara: müşteri, parça…" oninput="renderList()" style="margin-bottom:10px">
   <div id="arf"></div>
   <div id="list"></div>
+  </div>
   <div data-marka="k" style="margin:26px auto 8px;max-width:240px"></div>
 </div>
+<nav class="tbar" id="tbar"><button data-h="tara" class="on" onclick="hTab('tara')"><i data-ic="camera" data-s="22"></i><span>Tara</span></button><button data-h="arsiv" onclick="hTab('arsiv')"><i data-ic="image" data-s="22"></i><span data-t="archive">Arşiv</span></button><button onclick="openFrames()"><i data-ic="frame" data-s="22"></i><span data-t="frames">Çerçeve</span></button><button onclick="openSet()"><i data-ic="gear" data-s="22"></i><span data-t="settings">Ayarlar</span></button></nav>
 
 <div id="det">
-  <div class="top"><button class="ib" onclick="closeDet()"><i data-ic="back" data-s="20"></i></button><b id="dTitle">Parça</b>
-    <button class="ib" onclick="delScan()" style="color:var(--err)" aria-label="Sil"><i data-ic="trash" data-s="20"></i></button></div>
-  <div class="wrap" style="padding-top:0">
-    <div class="seg"><button data-v="draw" class="on" onclick="setView('draw')" data-t="t_draw">Çizim</button>
-      <button data-v="m3d" onclick="setView('m3d')"><i data-ic="cube" data-s="16"></i> 3D</button>
-      <button data-v="check" onclick="setView('check')" data-t="t_check">Kontrol</button>
-      <button data-v="side" id="tabSide" onclick="setView('side')" style="display:none" data-t="t_side">Yan</button>
-      <button data-v="photo" onclick="setView('photo')" data-t="t_photo">Fotoğraf</button></div>
+  <div class="top"><button class="ib" onclick="closeDet()" aria-label="Geri"><i data-ic="back" data-s="20"></i></button><b id="dTitle">Parça</b>
+    <button class="ib" onclick="openMore()" aria-label="Diğer" style="margin-left:auto"><i data-ic="more" data-s="20"></i></button></div>
+  <div class="wrap" style="padding-top:10px">
+    <div class="vseg" id="vseg"><button data-v="draw" class="on" onclick="setView('draw')" data-t="t_draw">Çizim</button><button data-v="m3d" onclick="setView('m3d')">3D</button><button data-v="check" onclick="setView('check')" data-t="t_check">Kontrol</button><button data-v="side" id="tabSide" onclick="setView('side')" style="display:none" data-t="t_side">Yan</button><button data-v="photo" onclick="setView('photo')" data-t="t_photo">Fotoğraf</button></div>
     <div class="viewer" id="viewer"><div class="kpan" id="kpan" style="display:none"></div>
       <svg id="svg"></svg><img id="ph" alt="" style="display:none"><div id="v3d" style="display:none;position:absolute;inset:0"></div>
       <div class="busy" id="busy" style="display:none"><div class="spin"></div><div id="busyT"></div><div id="busyS" style="width:100%"></div></div>
@@ -138,32 +147,46 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
         <button id="bHole" onclick="holeMode()" title="Eksik deliği göster"><i data-ic="zoom"></i></button>
         <button id="bDel" onclick="delSel()" style="display:none;color:var(--err)" title="Seçili konturu sil">✕</button></div>
     </div>
-    <div id="meas"></div>
-    <p class="ttl" data-t="part">Parça bilgileri</p>
-    <label data-t="pname">Parça adı</label><input type="text" id="f_name" onchange="saveMeta()">
-    <label data-t="cust">Müşteri</label><input type="text" id="f_customer" onchange="saveMeta()">
-    <div class="grid2"><div><label data-t="mat">Malzeme</label><select id="f_material" onchange="saveMeta()"><option value="">—</option><option>Krom</option><option>Siyah sac</option><option>Galvaniz</option><option>Alüminyum</option><option>Diğer</option></select></div>
-      <div><label data-t="qty">Adet</label><input type="number" id="f_qty" min="1" value="1" onchange="saveMeta()"></div></div>
-    <div class="grid2"><div><label data-t="thk">Kalınlık (mm)</label><input type="number" id="f_thickness" step="0.1" min="0" inputmode="decimal" onchange="reproc()"></div>
-      <div><label data-t="frame">Çerçeve</label><select id="f_board" onchange="reproc()"></select></div></div>
-    <div class="grid2"><div><label data-t="gear">Dişli tamamlama</label><select id="f_complete" onchange="reproc()"><option value="auto" data-t="g_auto">Otomatik</option><option value="always" data-t="g_all">Dişleri eşitle</option><option value="off" data-t="g_off">Kapalı</option></select></div>
+    <div id="measTop"></div>
+    <div class="dtabs" id="dtabs"><button data-p="olcu" class="on" onclick="dTab('olcu')">Ölçü</button><button data-p="duz" onclick="dTab('duz')">Düzelt <span id="duzN"></span></button><button data-p="bil" onclick="dTab('bil')">Bilgi</button></div>
+    <div class="dpane" id="p_olcu"><div id="meas"></div></div>
+    <div class="dpane" id="p_duz" style="display:none"><div id="measDz"></div>
+      <p class="ttl">Çizim ayarları</p>
+      <div class="grid2"><div><label data-t="gear">Dişli tamamlama</label><select id="f_complete" onchange="reproc()"><option value="auto" data-t="g_auto">Otomatik</option><option value="always" data-t="g_all">Dişleri eşitle</option><option value="off" data-t="g_off">Kapalı</option></select></div>
       <div><label data-t="smooth">Düzgünleştirme</label><select id="f_tol" onchange="reproc()"><option value="">Otomatik</option><option value="0.05">0,05 mm</option><option value="0.1">0,10 mm</option><option value="0.2">0,20 mm</option><option value="0.4">0,40 mm</option></select></div></div>
-    <div class="fixbox"><b>Deneysel düzeltmeler</b><small>Açıp kapatarak sonucu karşılaştırın</small>
+      <details class="fixbox" id="fixd"><summary><b>Deneysel düzeltmeler</b> <span id="fixN" class="fixn"></span><small>Açıp kapatarak sonucu karşılaştırın</small></summary>
       <label class="tgl"><input type="checkbox" id="f_golge" onchange="reproc()"><span><b>Gölge düzeltmesi</b><small>Parçanın yanına düşen gri gölge şeridini parça saymaz</small></span></label>
       <label class="tgl"><input type="checkbox" id="f_kenar" onchange="reproc()"><span><b>Çerçeve kenar düzeltmesi</b><small>Çerçeve noktalarının ölçüsüne bakıp kenar kaymasını düzeltir</small></span></label>
       <label class="tgl"><input type="checkbox" id="f_altpiksel" onchange="reproc()"><span><b>Alt-piksel kenar</b><small>Kenarın yerini her noktada yerel parlaklık eğrisinden bulur (parlama, eğik ışık)</small></span></label>
       <label class="tgl" id="f_cift_l" style="display:none"><input type="checkbox" id="f_cift" onchange="reproc()"><span><b>Fenerli kareyi kullan</b><small>Bu çekimde fenerli ikinci kare var; gölgeleri onunla siler</small></span></label>
       <label class="tgl"><input type="checkbox" id="f_delik" onchange="reproc()"><span><b>Deliklere ikinci bakış</b><small>Ø 1 mm'ye kadar küçük delik, çapaklı delik, dizide eksik kalan delik</small></span></label>
-      <label class="tgl"><input type="checkbox" id="f_renk" onchange="reproc()"><span><b>Renkli zemin ayrımı</b><small>Yeşil zeminli v3 kağıtta parçayı renkten ayırır; gölge ve ışık kayması ölçüyü bozmaz</small></span></label></div>
+      <label class="tgl"><input type="checkbox" id="f_renk" onchange="reproc()"><span><b>Renkli zemin ayrımı</b><small>Yeşil zeminli v3 kağıtta parçayı renkten ayırır; gölge ve ışık kayması ölçüyü bozmaz</small></span></label></details>
+    </div>
+    <div class="dpane" id="p_bil" style="display:none">
+    <label data-t="pname">Parça adı</label><input type="text" id="f_name" onchange="saveMeta()">
+    <label data-t="cust">Müşteri</label><input type="text" id="f_customer" onchange="saveMeta()" list="custList"><datalist id="custList"></datalist>
+    <div class="grid2"><div><label data-t="mat">Malzeme</label><select id="f_material" onchange="saveMeta()"><option value="">—</option><option>Krom</option><option>Siyah sac</option><option>Galvaniz</option><option>Alüminyum</option><option>Diğer</option></select></div>
+      <div><label data-t="qty">Adet</label><input type="number" id="f_qty" min="1" value="1" onchange="saveMeta()"></div></div>
+    <div class="grid2"><div><label data-t="thk">Kalınlık (mm)</label><input type="number" id="f_thickness" step="0.1" min="0" inputmode="decimal" onchange="reproc()"></div>
+      <div><label data-t="frame">Çerçeve</label><select id="f_board" onchange="reproc()"></select></div></div>
+    </div>
     <div class="dock"><button class="btn pri" id="bSend" onclick="kesimeGonder()"><i data-ic="share"></i> <span data-t="share">DXF Paylaş</span></button>
-      <button class="btn" onclick="download('dxf')"><i data-ic="download"></i> <span data-t="dl">İndir</span></button>
-      <button class="btn sm" onclick="openMore()"><i data-ic="more"></i></button></div>
+      <button class="btn" onclick="download('dxf')"><i data-ic="download"></i> <span data-t="dl">İndir</span></button></div>
   </div>
 </div>
 
 <div class="sheet" id="sSet"><div class="in">
   <h3 data-t="settings">Ayarlar</h3>
   <div data-marka style="margin:4px 0 12px"></div>
+  <div class="row"><button class="btn" onclick="closeS();turAc(TUROPT)"><i data-ic="info"></i> Nasıl kullanılır?</button><button class="btn" onclick="closeS();demoAc()"><i data-ic="sparkle"></i> Demo ile dene</button></div>
+  <details class="tips"><summary data-t="tipt">Doğru ölçü için ipuçları</summary><ul>
+    <li data-t="tip1">Çerçevenin 4 köşesi ve büyük noktaları kadrajda olsun.</li>
+    <li data-t="tip2">Telefonu parçanın tam üstünde, masaya paralel tutun.</li>
+    <li data-t="tip3">Işık masasını açın; parçanın gölgesi düşmesin.</li>
+    <li data-t="tip4">Zoom yapmayın, flaşı kapatın, netlemek için ekrana dokunun.</li>
+    <li data-t="tip5">Parça çerçevenin iç alanında olsun, kenara değmesin.</li>
+    <li data-t="tip6"><b>Parlak / galvaniz / krom parça:</b> "Koyu zemin" çerçeveyi basın (Çerçeve → Koyu) ya da parçanın altına siyah karton koyun. Program koyu zemini kendisi tanır.</li>
+    <li data-t="tip7"><b>Kağıt düz olsun:</b> köşelerinden masaya bantlayın. En kesin sonuç için <b>A4 sac çerçeveyi</b> lazerde kesin (Çerçeve → A4 sac → DXF); sac kıvrılmaz, yazıcı hatası olmaz.</li></ul></details>
   <label data-t="lang">Dil</label><select id="s_lang" onchange="setLang(this.value)"><option value="tr">Türkçe</option><option value="en">English</option><option value="ar">العربية</option></select>
   <label data-t="defboard">Varsayılan çerçeve</label><select id="s_board" onchange="paperUI(this.value)"></select>
   <div id="paperBox" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px">
@@ -198,6 +221,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
   <div class="row"><button class="btn" onclick="share('stl')"><i data-ic="cube"></i> STL (3D)</button></div>
   <div class="row"><button class="btn" onclick="sharePhoto()"><i data-ic="camera"></i> <span data-t="sendphoto">Fotoğrafı paylaş (bilgisayara)</span></button></div>
   <div class="row"><button class="btn" onclick="openReport()"><i data-ic="flag"></i> <span data-t="rep_btn">Ölçü yanlış? Bildir</span></button></div>
+  <div class="row" id="mDel"><button class="btn" onclick="closeS();delScan()" style="color:var(--err)"><i data-ic="trash"></i> Parçayı sil</button></div>
   <div class="row"><button class="btn" onclick="closeS()" data-t="close">Kapat</button></div>
 </div></div>
 <div class="sheet" id="sRep"><div class="in">
@@ -235,7 +259,7 @@ window.show3d=(buf,key)=>{if(!R3)init3d();if(R3.key===key)return;R3.key=key;cons
  cam.up.set(0,0,1);cam.position.set(c.x+D*0.9,c.y-D*1.3,c.z+D*1.0);ctl.target.copy(c);ctl.update()};
 </script>
 <script>
-const APPV="0.17.0";
+const APPV="0.18.0";
 const BOARDS=[{key:"A4K3",name:"A4 kodlu çerçeve v3 (önerilen)",kind:"kagit",v3:1,span:[250,170]},{key:"A3K3",name:"A3 kodlu çerçeve v3 (önerilen)",kind:"kagit",v3:1,span:[350,250]},{key:"A4",name:"A4 kağıt çerçeve v2 (eski)",kind:"kagit",span:[259,172]},{key:"A3",name:"A3 kağıt çerçeve v2 (eski)",kind:"kagit",span:[378,255]},{key:"A4SAC",name:"A4 sac çerçeve (lazerde kes, 2 mm) — en kesin",kind:"sac"},{key:"A3SAC",name:"A3 sac çerçeve (lazerde kes, 2 mm) — en kesin",kind:"sac"},{key:"MASA1200",name:"Işık masası 1200x800 sac çerçeve",kind:"sac"}];
 const T={en:{burst:"Burst (5 frames)",c_ok:"Ready to cut",c_t:"Cut check",p_found:"parts found",p_d:"Save each part as a separate record and DXF? You can then set name, qty and material per part.",p_btn:"Save parts separately",p_done:"parts saved separately",b_msg:"Hold the phone still",b_sub:"Keep the frame in view · 5 frames will be merged",b_shoot:"Shoot (5 frames)",v_ok:"✓ Setup is accurate",v_warn:"⚠ Please check",v_bad:"✕ Setup error — adjust and retry",v_found:"Test plate recognised",v_mir:"placed upside down",v_worst:"Worst deviation",v_scale:"scale",i_t:"Design intent",i_apply:"Apply",i_on:"corrections applied — DXF uses this (grey dashed = measured)",i_off:"suggested corrections",w_x:"Width",w_y:"Height",rep_btn:"Wrong dimension? Report",rep_t:"Wrong dimension — report",rep_d:"Pick the wrong dimension and type the real value measured with a caliper. Photo, result and values are packed into one file; send it to İMAJ via WhatsApp. The program learns from it.",rep_add:"Add dimension",rep_note:"Note (optional)",rep_send:"Pack and send",rep_empty:"Enter at least one real value or a note",tp_name:"Test plate T1 (setup check)",tp_d:"120 × 80 mm, 2 mm steel. Cut it on the laser, put it in the frame and shoot; the app recognises it and reports accuracy.",paper_t:"Paper scale correction",paper_d:"Printers may print the frame slightly smaller/larger. On the printed sheet, measure between the centres of the big corner dots with a ruler. Leave empty to assume 100%.",paper_x:"Horizontal",paper_y:"Vertical",paper_bad:"These values are too far from expected (±15%). Make sure you measured the right dots.",scan3d:"3D SCAN",scan3d_d:"Thickness + 3D model · the app guides you",finish:"Finish and calculate",t_side:"Side",eng_load:"Preparing the measuring engine… (~25 MB on first launch, then works offline)",eng_ok:"Measuring engine ready ✓ (works offline)",shoot:"TAKE PHOTO",gallery:"Choose from gallery",frames:"Frame",tipt:"Tips for accurate dimensions",tip1:"Keep all 4 frame corners and the big dots in view.",tip2:"Hold the phone straight above the part, parallel to the table.",tip3:"Turn the light table on; no shadows on the part.",tip4:"No zoom, flash off, tap the screen to focus.",tip5:"Keep the part inside the frame window, not touching the edge.",tip7:"<b>Keep the paper flat:</b> tape its corners to the table. For best accuracy cut the <b>A4 steel frame</b> on the laser (Frame → A4 steel → DXF); steel does not curl and has no printer error.",archive:"Archive",search:"Search: customer, part…",t_draw:"Drawing",t_check:"Check",t_photo:"Photo",part:"Part info",pname:"Part name",cust:"Customer",mat:"Material",qty:"Qty",thk:"Thickness (mm)",frame:"Frame",gear:"Gear completion",g_auto:"Automatic",g_all:"Equalize teeth",g_off:"Off",smooth:"Smoothing",share:"Share DXF",dl:"Download",settings:"Settings",lang:"Language",defboard:"Default frame",defthk:"Default thickness (mm)",dxfmode:"DXF format",m_poly:"Closed polylines (recommended for CypCut / nesting)",m_ent:"Separate lines and arcs",cancel:"Cancel",ok:"Save",frames_t:"Reference frames",frames_d:"Dimensions are taken from these dots. Print the paper one at 100% (actual size) and check its 100 mm ruler. Cut the steel one on the laser.",close:"Close",more:"Other outputs",sendphoto:"Share photo (to computer)",
  size:"Size",area:"Area",circles:"Circles / holes",caliper:"Caliper",calq:"Calibration",dots:"dots",proc:"Drawing…",err:"Error",ready:"Ready",acc:"Est. accuracy",gearok:"Gear completed",teeth:"teeth",broken:"broken teeth rebuilt",module:"module",entered:"Enter the real value measured with the caliper (mm):",parts:"parts",waitEng:"Waiting for the engine…",nopart:"No part found"},
@@ -264,10 +288,13 @@ const call=(fn,args,tr)=>new Promise((res,rej)=>{const id=++RQ;PEND[id]={res,rej
 let DB;const dbo=new Promise((res,rej)=>{const r=indexedDB.open('imaj-tarayici',1);r.onupgradeneeded=()=>r.result.createObjectStore('scans',{keyPath:'id'});r.onsuccess=()=>{DB=r.result;res()};r.onerror=()=>rej(r.error)});
 const tx=(m,f)=>dbo.then(()=>new Promise((res,rej)=>{const s=DB.transaction('scans',m).objectStore('scans');const r=f(s);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
 const dbPut=o=>tx('readwrite',s=>s.put(o)),dbGet=id=>tx('readonly',s=>s.get(id)),dbAll=()=>tx('readonly',s=>s.getAll()),dbDel=id=>tx('readwrite',s=>s.delete(id));
-let LIST=[],CUR=null,VIEW='draw',DIMS=true,SEL=null,URLS={};
+let DTAB='olcu',LIST=[],CUR=null,VIEW='draw',DIMS=true,SEL=null,URLS={};
 async function loadList(){LIST=(await dbAll()).sort((a,b)=>b.created-a.created);renderList()}
 function blobUrl(o,k){if(!o[k])return'';const key=o.id+k+(o.rev||0);if(!URLS[key])URLS[key]=URL.createObjectURL(o[k]);return URLS[key]}
-function renderList(){const rows=LIST.map(s=>({name:s.meta.name,customer:s.meta.customer,material:s.meta.material,thickness:s.meta.thickness,s}));
+function hTab(k){document.querySelectorAll('#tbar button[data-h]').forEach(b=>b.classList.toggle('on',b.dataset.h==k));$('hTara').style.display=k=='tara'?'':'none';$('hArsiv').style.display=k=='arsiv'?'':'none';window.scrollTo(0,0);if(k=='arsiv')renderList()}
+function renderSon(){const S=LIST.slice().sort((a,b)=>b.created-a.created).slice(0,8);$('sonWrap').style.display=S.length?'':'none';$('tumAr').style.display=LIST.length>S.length?'':'none';
+ $('son').innerHTML=S.map(s=>{const m=s.final&&s.final.measure;return `<div class="sc" onclick="openDet('${s.id}')"><img src="${blobUrl(s,'thumb')||blobUrl(s,'photo')}" alt=""><b>${esc(s.meta.name||'Parça')}</b><small>${m?fmt(m.width,0)+' × '+fmt(m.height,0)+' mm':s.status=='hata'?t('err'):t('proc')}</small></div>`}).join('')}
+function renderList(){renderSon();const rows=LIST.map(s=>({name:s.meta.name,customer:s.meta.customer,material:s.meta.material,thickness:s.meta.thickness,s}));
  $('arf').innerHTML=arsivFiltre(rows,esc);
  $('list').innerHTML=arsivSuz(rows,$('q').value).map(G=>arsivGrupBas(G.g&&esc(G.g),G.items.length)+G.items.map(({s})=>{
   const st=s.status=='hazir'?`<span class="chip ok">${t('ready')}</span>`:s.status=='hata'?`<span class="chip err">${t('err')}</span>`:`<span class="chip run">${t('proc')}</span>`;
@@ -298,16 +325,16 @@ let AN=null;async function analyze(o){o.status='isleniyor';o.error=null;o.step='
 // ---------- detay
 function openDet(id){CUR=LIST.find(s=>s.id==id);if(!CUR)return;SEL=null;VB=null;$('det').style.display='block';$('det').scrollTop=0;history.pushState({d:1},'');
  const m=CUR.meta;['name','customer','material','qty','thickness','board','complete'].forEach(k=>$('f_'+k).value=m[k]??'');$('f_tol').value=m.tol??'';$('f_golge').checked=!!m.golge;$('f_kenar').checked=!!m.kenar;$('f_renk').checked=m.renk!==false;$('f_altpiksel').checked=!!m.altpiksel;$('f_delik').checked=!!m.delik;$('f_cift_l').style.display=CUR.photo2?'':'none';$('f_cift').checked=m.cift!==false;
- $('dTitle').textContent=m.name||'Parça';setView(CUR.status=='hata'?'photo':'draw');renderMeas()}
+ $('dTitle').textContent=m.name||'Parça';dTab('olcu');$('custList').innerHTML=[...new Set(LIST.map(x=>x.meta.customer).filter(Boolean))].slice(0,30).map(c=>`<option value="${esc(c)}">`).join('');setView(CUR.status=='hata'?'photo':'draw');renderMeas()}
 function closeDet(){$('det').style.display='none';CUR=null;renderList()}
 window.onpopstate=()=>{if($('det').style.display=='block')closeDet()};
-function setView(v){VIEW=v;SEL=null;$('kpan').style.display='none';document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));showView()}
+function setView(v){VIEW=v;SEL=null;$('kpan').style.display='none';document.querySelectorAll('#vseg button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));showView()}
 function showView(){const o=CUR;if(!o)return;const busy=o.status=='isleniyor';$('busy').style.display=busy?'flex':'none';
  $('busyT').textContent=ENG_OK?t('proc')+(o.kind=='3d'?' (3D: 20-90 sn)':''):t('waitEng');$('busyS').innerHTML=busy&&o.kind!='3d'?adimSerit(ENG_OK?o.step||'cerceve':'foto'):'';$('vt').style.display=VIEW=='draw'&&!busy?'flex':'none';
  $('tabSide').style.display=o.side?'':'none';$('ph').style.touchAction=VIEW=='check'?'none':'';
  const ph=$('ph'),svg=$('svg'),v3=$('v3d');svg.style.display='none';ph.style.display='none';v3.style.display='none';
  const ok=o.status=='hazir'&&o.final&&o.final.measure;
- if(VIEW=='draw'&&ok){svg.style.display='block';drawSvg()}
+ sizeViewer();if(VIEW=='draw'&&ok){svg.style.display='block';drawSvg()}
  else if(VIEW=='m3d'&&ok){v3.style.display='block';get3d(o).then(b=>show3d(b,o.id+'_'+JSON.stringify([o.meta.scale,o.meta.rot,o.meta.mirror,o.meta.thickness,(o.meta.removed||[]).length,o.rev])))}
  else if(!busy){ph.style.display='block';ph.src=VIEW=='check'&&o.overlay?blobUrl(o,'overlay'):VIEW=='side'&&o.side?blobUrl(o,'side'):blobUrl(o,'photo')}}
 const STLC={};
@@ -355,26 +382,37 @@ function fitV(){VB=null;drawSvg()}
  s.addEventListener('pointerup',up);s.addEventListener('pointercancel',up);
  s.addEventListener('wheel',e=>{if(!VB)return;e.preventDefault();const k=e.deltaY>0?1.15:1/1.15,w=toW(e.clientX,e.clientY);VB.x=w[0]-(w[0]-VB.x)*k;VB.y=w[1]-(w[1]-VB.y)*k;VB.w*=k;VB.h*=k;drawSvg()},{passive:false})})();
 // ölçüler
-function renderMeas(){const o=CUR,box=$('meas');if(!o){box.innerHTML='';return}
- if(o.status=='hata'){box.innerHTML=(o.step?adimSerit(o.step,true):'')+cozumKart(o.diag,o.error,esc,'closeDet();startFoto()');return}
- if(o.status!='hazir'){box.innerHTML='';return}
- const R=o.result,M=o.final.measure;let h='';
- if(!M){box.innerHTML=`<div class="warn">${ic('alert',16)} ${t('nopart')}<br>${(R.warnings||[]).map(esc).join('<br>')}</div>`;return}
+function renderMeas(){const o=CUR,box=$('meas'),top=$('measTop'),dz=$('measDz');if(!o){box.innerHTML=top.innerHTML=dz.innerHTML='';return}
+ fixCount();
+ if(o.status=='hata'){top.innerHTML=(o.step?adimSerit(o.step,true):'')+cozumKart(o.diag,o.error,esc,'closeDet();startFoto()');box.innerHTML=dz.innerHTML='';return}
+ if(o.status!='hazir'){box.innerHTML=top.innerHTML=dz.innerHTML='';return}
+ const R=o.result,M=o.final.measure;let h='',ht='',hd='';
+ if(!M){top.innerHTML=`<div class="warn">${ic('alert',16)} ${t('nopart')}<br>${(R.warnings||[]).map(esc).join('<br>')}</div>`;box.innerHTML=dz.innerHTML='';return}
  const M3=R.model3d||{};const T3=M3.kind=='3d'?M3.height:(o.meta.thickness||M3.thickness);
- {const C=o.final.confidence,b=$('bSend');if(b){b.className='btn pri'+(C&&C.level!='ok'?' g-'+C.level:'');b.innerHTML=ic('share',18)+' <span>'+(C&&C.level=='ok'?'Kesime gönder':'DXF gönder')+'</span>'}}h+=profilKart(o.meta,esc)+kesimKart(o.meta,L,esc)+kumpasOzet(o.meta)+confBadge(o.final.confidence,esc,true)+verifyCard(o.final.verify)+`<div class="big">${fmt(M.width)}<span class="x">×</span>${fmt(M.height)}${T3?'<span class="x">×</span>'+fmt(T3):''} <small>mm</small></div>`;
+ {const C=o.final.confidence,b=$('bSend');if(b){b.className='btn pri'+(C&&C.level!='ok'?' g-'+C.level:'');b.innerHTML=ic('share',18)+' <span>'+(C&&C.level=='ok'?'Kesime gönder':'DXF gönder')+'</span>'}}
+ ht+=`<div class="big">${fmt(M.width)}<span class="x">×</span>${fmt(M.height)}${T3?'<span class="x">×</span>'+fmt(T3):''} <small>mm</small></div>`+confBadge(o.final.confidence,esc,true);
+ (R.warnings||[]).forEach(w=>ht+=`<div class="warn">${ic('alert',16)} ${esc(w)}</div>`);
+ h+=kesimKart(o.meta,L,esc)+kumpasOzet(o.meta)+verifyCard(o.final.verify);
  if(o.kind=='3d')h+=M3.kind=='3d'?`<div class="mrow"><span>Yükseklik (3D, yaklaşık)</span><b>${fmt(M3.height)} <span class="u">mm</span></b></div>`:`<div class="mrow"><span>KALINLIK (ölçülen)</span><b style="color:var(--ok);font-size:18px">${M3.thickness!=null?fmt(M3.thickness)+' mm':'—'}</b></div><div class="mrow"><span>Kareler</span><b>${M3.n_views} (üst ${M3.n_top}, yan ${M3.n_side})</b></div>`;
+ // dış ölçüler + delikler: çizimdeki gibi gruplu, her grupta tek kumpas
+ h+=`<p class="ttl">Dış ölçü</p><div class="mrow"><span>Genişlik</span><b style="flex:1">${fmt(M.width)} <span class="u">mm</span></b><button class="btn sm" onclick="caliper(${M.width},'w')">${ic('ruler',16)} ${t('caliper')}</button></div><div class="mrow"><span>Yükseklik</span><b style="flex:1">${fmt(M.height)} <span class="u">mm</span></b><button class="btn sm" onclick="caliper(${M.height},'h')">${ic('ruler',16)} ${t('caliper')}</button></div>`;
+ if(M.circles.length){h+=`<p class="ttl">${t('circles')}</p>`;deGrup(M.circles,(o.final.annot||{}).holes||[]).forEach(g=>h+=`<div class="mrow"><span class="dn">${g.n>1?g.n+' ×':''}</span><b style="flex:1">Ø ${fmt(g.d)} <span class="u">mm</span>${g.pcd?` <small class="pcd">PCD ${fmt(g.pcd,1)}</small>`:''}${g.dis?` <small class="pcd">dış</small>`:''}</b><button class="btn sm" onclick="caliper(${g.d},'d')">${ic('ruler',16)} ${t('caliper')}</button></div>`)}
+ h+=cutCard(o.final.cutcheck,o.meta.thickness);
+ (R.completions||[]).forEach(g=>h+=`<div class="good">${ic('gear',16)} ${t('gearok')}: ${g.z} ${t('teeth')}, ${t('module')} ≈ ${fmt(g.module,2)}${g.broken.length?`<br>${g.broken.length} ${t('broken')}`:''}</div>`);
  const acc=Math.max(0.05,R.calib.rms_mm*2+0.6/R.info.px_per_mm);
- h+=`<div class="mrow"><span>${t('acc')}</span><b>± ${fmt(acc,2)} <span class="u">mm</span></b></div><div class="mrow"><span>${t('area')}</span><b>${fmt(M.area_mm2/100,1)} <span class="u">cm²</span></b></div>
+ h+=`<p class="ttl">Ayrıntı</p><div class="mrow"><span>${t('acc')}</span><b>± ${fmt(acc,2)} <span class="u">mm</span></b></div><div class="mrow"><span>${t('area')}</span><b>${fmt(M.area_mm2/100,1)} <span class="u">cm²</span></b></div>
  <div class="mrow"><span>${t('calq')}</span><b>${R.calib.n_dots} ${t('dots')} · ${fmt(R.info.px_per_mm,1)} <span class="u">px/mm</span></b></div>`;
  if(M.n_parts>1)h+=`<div class="mrow"><span>${t('parts')}</span><b>${M.n_parts}</b></div>`;
  if(o.meta.scale&&o.meta.scale!=1)h+=`<div class="mrow"><span>${t('caliper')}</span><b>× ${o.meta.scale.toFixed(5)} <a href="#" onclick="edit({scale:1});return false" style="color:var(--acc2)">${ic('undo',15)}</a></b></div>`;
- (R.completions||[]).forEach(g=>h+=`<div class="good">${ic('gear',16)} ${t('gearok')}: ${g.z} ${t('teeth')}, ${t('module')} ≈ ${fmt(g.module,2)}${g.broken.length?`<br>${g.broken.length} ${t('broken')}`:''}</div>`);
- (R.warnings||[]).forEach(w=>h+=`<div class="warn">${ic('alert',16)} ${esc(w)}</div>`);
- h+=dzCard(o.final,o.meta)+partsCard(o.final.parts)+cutCard(o.final.cutcheck,o.meta.thickness)+intentCard(o.final.intent,o.meta.intent);
- if(M.circles.length){h+=`<p class="ttl">${t('circles')}</p>`;const grp={};M.circles.forEach(c=>{const k=c.d.toFixed(2);grp[k]=(grp[k]||0)+1});
-  Object.entries(grp).sort((a,b)=>b[0]-a[0]).forEach(([d,n])=>h+=`<div class="mrow"><span>${n} ×</span><b style="flex:1">Ø ${fmt(+d)} <span class="u">mm</span></b><button class="btn sm" onclick="caliper(${d},'d')">${ic('ruler',16)} ${t('caliper')}</button></div>`)}
- h+=`<div class="mrow"><span>${t('size')} X</span><button class="btn sm" onclick="caliper(${M.width},'w')">${ic('ruler',16)} ${t('caliper')}</button></div>`;
- box.innerHTML=h}
+ hd+=profilKart(o.meta,esc)+dzCard(o.final,o.meta)+intentCard(o.final.intent,o.meta.intent)+partsCard(o.final.parts);
+ top.innerHTML=ht;box.innerHTML=h;dz.innerHTML=hd||'';
+ const n=(o.meta.duzlestir?1:0)+(o.meta.intent?1:0);$('duzN').textContent=n?'· '+n:''}
+function dTab(k){DTAB=k;document.querySelectorAll('#dtabs button').forEach(b=>b.classList.toggle('on',b.dataset.p==k));['olcu','duz','bil'].forEach(p=>$('p_'+p).style.display=p==k?'':'none');
+ const d=$('det'),tb=$('dtabs'),lim=tb.offsetTop-$('det').querySelector('.top').offsetHeight;if(d.scrollTop>lim)d.scrollTop=lim}
+function fixCount(){const n=['golge','kenar','altpiksel','delik','renk'].filter(k=>$('f_'+k).checked).length;$('fixN').textContent=n?n+' açık':'hepsi kapalı'}
+function sizeViewer(){const v=$('viewer');if(VIEW!='draw'||!CUR||!CUR.final||!CUR.final.measure){v.style.height='';return}
+ const M=CUR.final.measure,sw=Math.round((CUR.meta.rot||0)/90)%2==1,ar=sw?M.width/M.height:M.height/M.width,w=v.clientWidth||360;
+ v.style.height=Math.round(Math.max(230,Math.min(window.innerHeight*0.56,520,w*ar*0.86+96)))+'px'}
 function verifyCard(v){if(!v)return'';const T={ok:t('v_ok'),warn:t('v_warn'),bad:t('v_bad')},f=x=>(x>=0?'+':'')+fmt(x,2);
  return `<div class="vcard ${v.status}"><h4>${T[v.status]}</h4><div>${t('v_found')}${v.mirrored?' ('+t('v_mir')+')':''}. ${t('v_worst')} <b>${fmt(v.worst,2)} <span class="u">mm</span></b> · ${t('v_scale')} ${f((v.scale-1)*100)} %</div>
  <table>${v.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${fmt(r.measured,2)}</td><td>${f(r.err)}</td></tr>`).join('')}</table>${v.advice.map(a=>`<div style="margin-top:6px;font-size:13.5px">→ ${esc(a)}</div>`).join('')}</div>`}
