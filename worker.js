@@ -17,6 +17,7 @@ async function boot() {
   py.runPython("import sys; sys.path.insert(0, '/home/pyodide/motor')");
   api = py.pyimport("core.webapi");
   api.set_progress((k) => post({ t: "step", k }));
+  api.set_preview((b64, js) => post({ t: "onizleme", jpg: String(b64), m: JSON.parse(String(js)) }));
   post({ t: "status", s: "ready", p: 100 });
 }
 const ready = boot().catch((e) => post({ t: "status", s: "error", m: String(e) }));
@@ -58,13 +59,15 @@ self.onmessage = async (ev) => {
     } else if (fn === "diagnose") {
       out = JSON.parse(api.diagnose(args.bytes, JSON.stringify(args.opts)));
     } else if (fn === "export") {
-      out = api.export(JSON.stringify(args.drawing), args.fmt);
+      out = { txt: api.export(JSON.stringify(args.drawing), args.fmt), den: args.fmt === "svg" ? null : JSON.parse(api.son_denetim()) };
     }
     post({ id, ok: true, out });
   } catch (e) {
     let m = String(e && e.message || e);
     const k = m.lastIndexOf("Error: ");
-    if (m.includes("Traceback")) m = m.slice(k >= 0 ? k + 7 : 0).trim().split("\n")[0];
+    const mm = [...m.matchAll(/^[\w.]+(?:Error|Hatasi|Exception): (.+)$/gm)].pop();
+    if (mm) m = mm[1];
+    else if (m.includes("Traceback")) m = m.slice(k >= 0 ? k + 7 : 0).trim().split("\n")[0];
     post({ id, ok: false, err: m });
   }
 };

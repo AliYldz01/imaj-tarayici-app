@@ -71,9 +71,17 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:9}
 .sheet .in{background:var(--pan);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:760px;max-height:88vh;overflow:auto}
 .sheet h3{margin:0 0 6px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:var(--pan2);border:1px solid var(--acc);padding:11px 15px;border-radius:12px;display:none;z-index:20;max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:var(--pan2);border:1px solid var(--acc);padding:11px 15px;border-radius:12px;display:none;z-index:20;max-width:92vw;width:max-content;text-align:center;overflow-wrap:anywhere}
 .spin{width:44px;height:44px;border:4px solid #ffffff22;border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 10px}@keyframes sp{to{transform:rotate(360deg)}}
 .busy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mut);text-align:center;padding:20px}
+.ybar{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border:1px solid var(--warn);border-radius:12px;font-size:14px}.ybar span{flex:1}.ybar .btn{padding:8px 12px;min-height:0;flex:none}
+.gunl summary{cursor:pointer;list-style:none}.gunl summary small{color:var(--mut);font-weight:500}
+.gr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:13px;margin-top:8px}.gr .b{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line)}.gr .b i{display:block;height:100%}
+.gr .e{color:var(--err)}.gr small{color:var(--mut)}
+#busyP{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.45;display:none;border-radius:inherit}
+.busy>*:not(#busyP){position:relative}
+.busy.pv #busyT,.busy.pv #busyS{background:var(--pan2);border-radius:12px;padding:6px 10px;opacity:.95}.busy.pv .spin{display:none}
+#busyM{display:none;margin-top:6px;padding:6px 12px;border-radius:10px;background:var(--pan2);color:var(--tx);font-weight:700;font-size:15px;box-shadow:0 2px 10px #0002}
 [dir=rtl] .mrow,[dir=rtl] .card{direction:rtl}
 .cam3d{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:10px;padding:18px;border-radius:18px;border:2px solid var(--acc);background:linear-gradient(135deg,#2a1a12,#171c23);color:#ffb08a;font-size:18px;font-weight:800;cursor:pointer}
 .cam3d small{display:block;font-size:12.5px;font-weight:500;color:var(--mut)}
@@ -142,6 +150,7 @@ details.fixbox>summary b:after{content:" ›";color:var(--mut)}details.fixbox[op
   <div class="qrow"><button onclick="start3d()"><i data-ic="cube" data-s="22"></i><span>3D tara</span></button><button onclick="startBurst()"><i data-ic="burst" data-s="22"></i><span>Seri çek</span></button><button onclick="$('gal').click()"><i data-ic="image" data-s="22"></i><span>Galeri</span></button></div>
   <div id="sonWrap"><p class="ttl">Son parçalar</p><div class="son" id="son"></div></div>
   <button class="btn" id="tumAr" onclick="hTab('arsiv')" style="width:100%;margin-top:12px">Tüm arşiv ›</button>
+  <div id="yedekBar" class="ybar" style="display:none"><i data-ic="download"></i><span id="yedekBarT"></span><button class="btn pri" onclick="yedekAl()">Yedekle</button><button class="btn" onclick="yedekErtele()">Sonra</button></div>
   </div>
   <div id="hArsiv" style="display:none">
   <p class="ttl" data-t="archive">Arşiv</p>
@@ -160,7 +169,7 @@ details.fixbox>summary b:after{content:" ›";color:var(--mut)}details.fixbox[op
     <div class="vseg" id="vseg"><button data-v="draw" class="on" onclick="setView('draw')" data-t="t_draw">Çizim</button><button data-v="m3d" onclick="setView('m3d')">3D</button><button data-v="check" onclick="setView('check')" data-t="t_check">Kontrol</button><button data-v="side" id="tabSide" onclick="setView('side')" style="display:none" data-t="t_side">Yan</button><button data-v="photo" onclick="setView('photo')" data-t="t_photo">Fotoğraf</button></div>
     <div class="viewer" id="viewer"><div class="kpan" id="kpan" style="display:none"></div>
       <svg id="svg"></svg><img id="ph" alt="" style="display:none"><div id="v3d" style="display:none;position:absolute;inset:0"></div>
-      <div class="busy" id="busy" style="display:none"><div class="spin"></div><div id="busyT"></div><div id="busyS" style="width:100%"></div></div>
+      <div class="busy" id="busy" style="display:none"><img id="busyP" alt=""><div class="spin"></div><div id="busyT"></div><div id="busyM"></div><div id="busyS" style="width:100%"></div></div>
       <div class="vtools" id="vt"><button onclick="fitV()" title="Sığdır"><i data-ic="fit"></i></button><button id="bD" class="on" onclick="DIMS=!DIMS;this.classList.toggle('on',DIMS);drawSvg()" title="Ölçüler"><i data-ic="dims"></i></button>
         <button onclick="edit({rot:((CUR.meta.rot||0)+90)%360})" title="90°"><i data-ic="rotate"></i></button><button onclick="edit({mirror:!CUR.meta.mirror})" title="Ayna"><i data-ic="mirror"></i></button>
         <button id="bHole" onclick="holeMode()" title="Eksik deliği göster"><i data-ic="zoom"></i></button>
@@ -228,6 +237,12 @@ details.fixbox>summary b:after{content:" ›";color:var(--mut)}details.fixbox[op
       <label class="tgl"><input type="checkbox" id="s_cift"><span><b>Fenerli çift çekim</b><small>ÇEK'e basınca ikinci kare fener açıkken alınır; gölgeler iki karenin farkından silinir (Android)</small></span></label>
       <label class="tgl"><input type="checkbox" id="s_delik"><span><b>Deliklere ikinci bakış</b><small>Ø 1 mm'ye kadar küçük delik, çapaklı delik, dizide eksik kalan delik</small></span></label>
       <label class="tgl"><input type="checkbox" id="s_renk"><span><b>Renkli zemin ayrımı</b><small>Yeşil zeminli v3 kağıtta parçayı renkten ayırır; gölge ve ışık kayması ölçüyü bozmaz</small></span></label></div>
+  <div class="fixbox" id="arsivBox"><b>Arşiv yedeği</b><small id="yDurum">…</small>
+    <div class="row" style="margin:10px 0 0"><button class="btn pri" onclick="yedekAl()"><i data-ic="download"></i> Tüm arşivi yedekle</button><button class="btn" onclick="$('yedekIn').click()">Yedekten yükle</button></div>
+    <input type="file" id="yedekIn" accept=".zip,application/zip" style="display:none" onchange="yedekYukle(this.files[0]);this.value=''"></div>
+  <details class="fixbox gunl"><summary><b>Analiz kayıtları</b> <small id="gOzet"></small></summary><div id="gList"></div>
+    <div class="row" style="margin:10px 0 0"><button class="btn" onclick="gunlukPaylas()">Kaydı paylaş</button><button class="btn" onclick="localStorage.removeItem('gunluk');gunlukCiz()">Temizle</button></div></details>
+  <label class="tgl" style="margin-top:12px"><input type="checkbox" id="s_oniz"><span><b>Hızlı önizleme</b><small>Büyük fotoğrafta önce yarım çözünürlükte kaba çizim gösterir, kesin ölçü arkadan gelir</small></span></label>
   <label data-t="dxfmode">DXF biçimi</label><select id="s_mode"><option value="dxf" data-t="m_poly">Kapalı polyline (CypCut / nesting için önerilen)</option><option value="dxf_lines" data-t="m_ent">Ayrı çizgi ve yaylar</option></select>
   <div class="row"><button class="btn" onclick="closeS()" data-t="cancel">Vazgeç</button><button class="btn pri" onclick="saveSet()" data-t="ok">Kaydet</button></div>
   <p style="color:var(--mut);font-size:12.5px;margin:14px 0 0">İMAJ TARAYICI <span id="ver"></span> · İMAJ Makine · www.imajfiberlazer.com</p>
@@ -287,7 +302,7 @@ window.show3d=(buf,key)=>{if(!R3)init3d();if(R3.key===key)return;R3.key=key;cons
  cam.up.set(0,0,1);cam.position.set(c.x+D*0.9,c.y-D*1.3,c.z+D*1.0);ctl.target.copy(c);ctl.update()};
 </script>
 <script>
-const APPV="0.19.0";
+const APPV="0.20.0";
 const BOARDS=[{key:"A4K3",name:"A4 kodlu çerçeve v3 (önerilen)",kind:"kagit",v3:1,span:[250,170]},{key:"A3K3",name:"A3 kodlu çerçeve v3 (önerilen)",kind:"kagit",v3:1,span:[350,250]},{key:"A4",name:"A4 kağıt çerçeve v2 (eski)",kind:"kagit",span:[259,172]},{key:"A3",name:"A3 kağıt çerçeve v2 (eski)",kind:"kagit",span:[378,255]},{key:"A4SAC",name:"A4 sac çerçeve (lazerde kes, 2 mm) — en kesin",kind:"sac"},{key:"A3SAC",name:"A3 sac çerçeve (lazerde kes, 2 mm) — en kesin",kind:"sac"},{key:"MASA1200",name:"Işık masası 1200x800 sac çerçeve",kind:"sac"}];
 const T={en:{burst:"Burst (5 frames)",c_ok:"Ready to cut",c_t:"Cut check",p_found:"parts found",p_d:"Save each part as a separate record and DXF? You can then set name, qty and material per part.",p_btn:"Save parts separately",p_done:"parts saved separately",b_msg:"Hold the phone still",b_sub:"Keep the frame in view · 5 frames will be merged",b_shoot:"Shoot (5 frames)",v_ok:"✓ Setup is accurate",v_warn:"⚠ Please check",v_bad:"✕ Setup error — adjust and retry",v_found:"Test plate recognised",v_mir:"placed upside down",v_worst:"Worst deviation",v_scale:"scale",i_t:"Design intent",i_apply:"Apply",i_on:"corrections applied — DXF uses this (grey dashed = measured)",i_off:"suggested corrections",w_x:"Width",w_y:"Height",rep_btn:"Wrong dimension? Report",rep_t:"Wrong dimension — report",rep_d:"Pick the wrong dimension and type the real value measured with a caliper. Photo, result and values are packed into one file; send it to İMAJ via WhatsApp. The program learns from it.",rep_add:"Add dimension",rep_note:"Note (optional)",rep_send:"Pack and send",rep_empty:"Enter at least one real value or a note",tp_name:"Test plate T1 (setup check)",tp_d:"120 × 80 mm, 2 mm steel. Cut it on the laser, put it in the frame and shoot; the app recognises it and reports accuracy.",paper_t:"Paper scale correction",paper_d:"Printers may print the frame slightly smaller/larger. On the printed sheet, measure between the centres of the big corner dots with a ruler. Leave empty to assume 100%.",paper_x:"Horizontal",paper_y:"Vertical",paper_bad:"These values are too far from expected (±15%). Make sure you measured the right dots.",scan3d:"3D SCAN",scan3d_d:"Thickness + 3D model · the app guides you",finish:"Finish and calculate",t_side:"Side",eng_load:"Preparing the measuring engine… (~25 MB on first launch, then works offline)",eng_ok:"Measuring engine ready ✓ (works offline)",shoot:"TAKE PHOTO",gallery:"Choose from gallery",frames:"Frame",tipt:"Tips for accurate dimensions",tip1:"Keep the checker ring on all four edges of the paper in view.",tip2:"Hold the phone straight above the part, parallel to the table.",tip3:"Turn the light table on; no shadows on the part.",tip4:"No zoom, flash off, tap the screen to focus.",tip5:"Keep the part inside the frame window, not touching the edge.",tip7:"<b>Keep the paper flat:</b> tape its corners to the table. For long use, glue the matte paper to a rigid board; do not use glossy lamination.",archive:"Archive",search:"Search: customer, part…",t_draw:"Drawing",t_check:"Check",t_photo:"Photo",part:"Part info",pname:"Part name",cust:"Customer",mat:"Material",qty:"Qty",thk:"Thickness (mm)",frame:"Frame",gear:"Gear completion",g_auto:"Automatic",g_all:"Equalize teeth",g_off:"Off",smooth:"Smoothing",share:"Share DXF",dl:"Download",settings:"Settings",lang:"Language",defboard:"Default frame",defthk:"Default thickness (mm)",dxfmode:"DXF format",m_poly:"Closed polylines (recommended for CypCut / nesting)",m_ent:"Separate lines and arcs",cancel:"Cancel",ok:"Save",frames_t:"Reference frames",frames_d:"Recommended: <b>v3 Green</b> (colour printer, matte paper). White and Dark are for black-and-white printers. Print at 100% (actual size) and measure the 250 mm top line and 170 mm left line. Old dotted papers still work.",close:"Close",more:"Other outputs",sendphoto:"Share photo (to computer)",
  size:"Size",area:"Area",circles:"Circles / holes",caliper:"Caliper",calq:"Calibration",dots:"dots",proc:"Drawing…",err:"Error",ready:"Ready",acc:"Est. accuracy",gearok:"Gear completed",teeth:"teeth",broken:"broken teeth rebuilt",module:"module",entered:"Enter the real value measured with the caliper (mm):",parts:"parts",waitEng:"Waiting for the engine…",nopart:"No part found"},
@@ -307,7 +322,7 @@ const CFG=Object.assign({board:'A4K3',renk:true,thickness:2,fmt:'dxf',golge:fals
 
 // ---------- motor (worker)
 let ENG_OK=false;const W=new Worker('worker.js?'+APPV,{type:'module'});let RQ=0;const PEND={};
-W.onmessage=e=>{const d=e.data;if(d.t=='step'){if(AN){AN.step=d.k;if(CUR&&CUR.id==AN.id)$('busyS').innerHTML=adimSerit(d.k)}return}if(d.t=='status'){if(d.s=='ready'){ENG_OK=true;$('eng').classList.add('ok');$('engT').textContent=t('eng_ok')}
+let PREV=null;W.onmessage=e=>{const d=e.data;if(d.t=='onizleme'){window.ONIZ_N=(window.ONIZ_N||0)+1;if(AN){PREV={id:AN.id,src:'data:image/jpeg;base64,'+d.jpg,m:d.m};if(CUR&&CUR.id==AN.id)showView()}return}if(d.t=='step'){if(AN){AN.step=d.k;if(CUR&&CUR.id==AN.id)$('busyS').innerHTML=adimSerit(d.k)}return}if(d.t=='status'){if(d.s=='ready'){ENG_OK=true;$('eng').classList.add('ok');$('engT').textContent=t('eng_ok')}
   else if(d.s=='error'){$('engT').textContent='⚠ '+d.m}else $('engB').style.width=d.p+'%';return}
  if(d.t=='log')return;const p=PEND[d.id];if(!p)return;delete PEND[d.id];d.ok?p.res(d.out):p.rej(new Error(d.err))};
 const call=(fn,args,tr)=>new Promise((res,rej)=>{const id=++RQ;PEND[id]={res,rej};W.postMessage({id,fn,args},tr||[])});
@@ -317,12 +332,84 @@ let DB;const dbo=new Promise((res,rej)=>{const r=indexedDB.open('imaj-tarayici',
 const tx=(m,f)=>dbo.then(()=>new Promise((res,rej)=>{const s=DB.transaction('scans',m).objectStore('scans');const r=f(s);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
 const dbPut=o=>tx('readwrite',s=>s.put(o)),dbGet=id=>tx('readonly',s=>s.get(id)),dbAll=()=>tx('readonly',s=>s.getAll()),dbDel=id=>tx('readwrite',s=>s.delete(id));
 let DTAB='olcu',LIST=[],CUR=null,VIEW='draw',DIMS=true,SEL=null,URLS={};
+
+// ---------- Y31: süre ve hata kaydı (yalnız bu telefonda; paylaşılırsa gider)
+let CIHAZ=(navigator.userAgent.match(/Android [\d.]+; ([^;)]+)/)||[])[1]||(/iPhone/.test(navigator.userAgent)?'iPhone':navigator.platform||'');
+try{navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues(['model']).then(v=>{if(v.model)CIHAZ=v.model}).catch(()=>{})}catch(_){}
+const GUN=()=>{try{return JSON.parse(localStorage.getItem('gunluk')||'[]')}catch(_){return[]}};
+function gunlukEkle(k){try{const g=GUN();g.push({t:Date.now(),surum:APPV,cihaz:CIHAZ,...k});localStorage.setItem('gunluk',JSON.stringify(g.slice(-60)))}catch(_){}}
+window.addEventListener('error',e=>gunlukEkle({tur:'arayuz',ok:false,hata:String(e.message).slice(0,200)}));
+window.addEventListener('unhandledrejection',e=>gunlukEkle({tur:'arayuz',ok:false,hata:String(e.reason&&e.reason.message||e.reason).slice(0,200)}));
+const GRENK={cozme:'#8a93a0',onizleme:'#7fd4ff',cerceve:'#ffc24b',kenar:'#ff6a2b',cizim:'#43d17a',kontrol:'#b38cff'},GAD={cozme:'Fotoğraf',onizleme:'Önizleme',cerceve:'Çerçeve',kenar:'Kenar',cizim:'Çizim',kontrol:'Kontrol resmi'};
+function gunlukCiz(){const g=GUN().filter(x=>x.tur!='arayuz'||!x.ok).slice(-10).reverse(),ok=GUN().filter(x=>x.ok&&x.sn);
+ $('gOzet').textContent=ok.length?'· ortalama '+fmt(ok.reduce((a,b)=>a+b.sn,0)/ok.length,1)+' sn · '+esc(CIHAZ):'· henüz kayıt yok';
+ $('gList').innerHTML=g.length?'<div class="gr">'+g.map(x=>{const d=new Date(x.t),zaman=d.toLocaleDateString(L,{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString(L,{hour:'2-digit',minute:'2-digit'});
+  if(!x.ok)return `<small>${zaman}</small><span class="e">${esc((x.hata||'hata').slice(0,70))}</span><small>${x.sn?fmt(x.sn,1)+' sn':''}</small>`;
+  const S=x.sure||{},top=Math.max(0.01,x.sn||S.toplam||0);
+  const bar=Object.keys(GRENK).filter(k=>S[k]>0.005).map(k=>`<i title="${GAD[k]} ${fmt(S[k],1)} sn" style="width:${Math.max(2,100*S[k]/top)}%;background:${GRENK[k]}"></i>`).join('');
+  return `<small>${zaman}</small><span class="b">${bar}</span><small>${fmt(x.sn,1)} sn${x.bellek&&x.bellek.includes('kenar')?' · bellekten':''}</small>`}).join('')+'</div>'+
+  '<div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--mut)">'+Object.keys(GRENK).map(k=>`<span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${GRENK[k]};margin-right:4px"></i>${GAD[k]}</span>`).join('')+'</div>':'<small style="color:var(--mut)">Analiz yapınca burada görünür.</small>'}
+function gunlukPaylas(){const f=new File([JSON.stringify({cihaz:CIHAZ,ua:navigator.userAgent,surum:APPV,kayitlar:GUN()},null,1)],'imaj_tarayici_gunluk.json',{type:'application/json'});
+ if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else dlFile(f)}
+
+// ---------- Y26: arşiv yedeği (tek ZIP; sıkıştırmasız, fotoğraflar zaten JPEG)
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+async function zipYap(files){// files: [{name, data:Uint8Array|Blob}]
+ const parts=[],cd=[],te=new TextEncoder();let off=0;
+ for(const f of files){const nm=te.encode(f.name),u=f.data instanceof Blob?new Uint8Array(await f.data.arrayBuffer()):f.data,crc=crc32(u);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,u.length,true);h.setUint32(22,u.length,true);h.setUint16(26,nm.length,true);
+  parts.push(h.buffer,nm,f.data instanceof Blob?f.data:u);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,u.length,true);c.setUint32(24,u.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cd.push(c.buffer,nm);off+=30+nm.length+u.length}
+ const cdLen=cd.reduce((a,b)=>a+(b.byteLength),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdLen,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cd,e.buffer],{type:'application/zip'})}
+async function zipOku(blob){// yalnız sıkıştırmasız (bizim yedeğimiz) -> {ad: Blob}
+ const tail=new Uint8Array(await blob.slice(Math.max(0,blob.size-65557)).arrayBuffer());let p=-1;
+ for(let i=tail.length-22;i>=0;i--)if(tail[i]==0x50&&tail[i+1]==0x4b&&tail[i+2]==5&&tail[i+3]==6){p=i;break}
+ if(p<0)throw new Error('Bu dosya bir İMAJ TARAYICI yedeği değil');
+ const E=new DataView(tail.buffer,p),n=E.getUint16(10,true),cdS=E.getUint32(12,true),cdO=E.getUint32(16,true);
+ const C=new DataView(await blob.slice(cdO,cdO+cdS).arrayBuffer()),td=new TextDecoder(),out={};let q=0;
+ for(let k=0;k<n;k++){if(C.getUint32(q,true)!=0x02014b50)throw new Error('Yedek dosyası bozuk');const meth=C.getUint16(q+10,true),sz=C.getUint32(q+20,true),nl=C.getUint16(q+28,true),xl=C.getUint16(q+30,true),cl=C.getUint16(q+32,true),lo=C.getUint32(q+42,true);
+  const nm=td.decode(new Uint8Array(C.buffer,q+46,nl));if(meth!==0)throw new Error('Yedek sıkıştırılmış; programın kendi yedeğini kullanın');
+  const L=new DataView(await blob.slice(lo,lo+30).arrayBuffer()),d0=lo+30+L.getUint16(26,true)+L.getUint16(28,true);out[nm]=blob.slice(d0,d0+sz);q+=46+nl+xl+cl}
+ return out}
+async function yedekBlob(){const all=await dbAll(),files=[];
+  for(const o of all){const r={};for(const[k,v]of Object.entries(o)){
+    if(v instanceof Blob){const nm=o.id+'/'+k;files.push({name:nm,data:v});r[k]={__dosya:nm,tip:v.type,ad:v.name||null}}
+    else if(Array.isArray(v)&&v.length&&v[0] instanceof Blob){r[k]=v.map((b,i)=>{const nm=o.id+'/'+k+'_'+i;files.push({name:nm,data:b});return{__dosya:nm,tip:b.type,ad:b.name||null}})}
+    else r[k]=v}
+   files.push({name:o.id+'/kayit.json',data:new TextEncoder().encode(JSON.stringify(r))})}
+  files.unshift({name:'yedek.json',data:new TextEncoder().encode(JSON.stringify({program:'İMAJ TARAYICI',surum:APPV,t:Date.now(),parca:all.length}))});
+  const z=await zipYap(files),gun=new Date().toISOString().slice(0,10);f_n=all.length;return new File([z],`IMAJ_TARAYICI_yedek_${gun}_${all.length}parca.zip`,{type:'application/zip'})}
+let f_n=0;async function yedekAl(){try{toast('Yedek hazırlanıyor…',60000);const f=await yedekBlob(),all={length:f_n};
+  localStorage.setItem('yedekT',Date.now());localStorage.removeItem('yedekErt');yedekBar();if($('sSet').style.display=='flex')yedekDurum();
+  toast(ic('check',16)+' Yedek hazır: '+all.length+' parça, '+fmt(f.size/1048576,1)+' MB',4000);
+  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:f.name});else dlFile(f)}
+ catch(e){if(e.name!='AbortError'){gunlukEkle({tur:'yedek',ok:false,hata:e.message});toast('⚠ '+esc(e.message),6000)}}}
+async function yedekYukle(file){if(!file)return;try{toast('Yedek okunuyor…',60000);const Z=await zipOku(file);if(!Z['yedek.json'])throw new Error('Bu dosya bir İMAJ TARAYICI yedeği değil');
+  const var_=new Set((await dbAll()).map(o=>o.id));let yeni=0,vardi=0;
+  for(const nm of Object.keys(Z).filter(n=>n.endsWith('/kayit.json'))){const r=JSON.parse(await Z[nm].text());if(var_.has(r.id)){vardi++;continue}
+   const geri=d=>{const b=Z[d.__dosya];if(!b)return null;return d.ad?new File([b],d.ad,{type:d.tip||''}):new Blob([b],{type:d.tip||''})};
+   for(const[k,v]of Object.entries(r)){if(v&&v.__dosya)r[k]=geri(v);else if(Array.isArray(v)&&v.length&&v[0]&&v[0].__dosya)r[k]=v.map(geri)}
+   if(r.status=='isleniyor')r.status='hata';await dbPut(r);yeni++}
+  await loadList();toast(ic('check',16)+` ${yeni} parça geri yüklendi`+(vardi?`, ${vardi} parça zaten vardı`:''),5000);if($('sSet').style.display=='flex')yedekDurum()}
+ catch(e){toast('⚠ '+esc(e.message),6000)}}
+async function depoKalici(){try{if(navigator.storage&&navigator.storage.persist&&!(await navigator.storage.persisted()))await navigator.storage.persist()}catch(_){}}
+async function yedekDurum(){let k=false,kul='';try{k=navigator.storage&&await navigator.storage.persisted();const e=navigator.storage&&await navigator.storage.estimate();if(e&&e.usage)kul=' · '+fmt(e.usage/1048576,0)+' MB'}catch(_){}
+ const T=+localStorage.getItem('yedekT')||0;
+ $('yDurum').innerHTML=LIST.length+' parça'+kul+' · '+(T?'son yedek '+gunOnce(T):'<span style="color:var(--warn)">hiç yedeklenmedi</span>')+'<br>'+(k?'Kalıcı depolama açık: telefon yer açarken arşivi silmez.':'Kalıcı depolama kapalı: telefon yer açarken arşivi silebilir, düzenli yedek alın.')}
+function gunOnce(T){const g=Math.floor((Date.now()-T)/864e5);return g<1?'bugün':g==1?'dün':g+' gün önce'}
+function yedekErtele(){localStorage.setItem('yedekErt',Date.now()+3*864e5);yedekBar()}
+function yedekBar(){const b=$('yedekBar');if(!b)return;const T=+localStorage.getItem('yedekT')||0,ilk=LIST.length?Math.min(...LIST.map(o=>o.created)):Date.now(),ert=+localStorage.getItem('yedekErt')||0;
+ const goster=LIST.length>=5&&Date.now()-(T||ilk)>7*864e5&&Date.now()>ert;b.style.display=goster?'flex':'none';
+ if(goster)$('yedekBarT').innerHTML=T?`Son yedek <b>${gunOnce(T)}</b>`:`Arşiv hiç yedeklenmedi (${LIST.length} parça)`}
 async function loadList(){LIST=(await dbAll()).sort((a,b)=>b.created-a.created);renderList()}
 function blobUrl(o,k){if(!o[k])return'';const key=o.id+k+(o.rev||0);if(!URLS[key])URLS[key]=URL.createObjectURL(o[k]);return URLS[key]}
 function hTab(k){document.querySelectorAll('#tbar button[data-h]').forEach(b=>b.classList.toggle('on',b.dataset.h==k));$('hTara').style.display=k=='tara'?'':'none';$('hArsiv').style.display=k=='arsiv'?'':'none';window.scrollTo(0,0);if(k=='arsiv')renderList()}
 function renderSon(){const S=LIST.slice().sort((a,b)=>b.created-a.created).slice(0,8);$('sonWrap').style.display=S.length?'':'none';$('tumAr').style.display=LIST.length>S.length?'':'none';
  $('son').innerHTML=S.map(s=>{const m=s.final&&s.final.measure;return `<div class="sc" onclick="openDet('${s.id}')"><img src="${blobUrl(s,'thumb')||blobUrl(s,'photo')}" alt=""><b>${esc(s.meta.name||'Parça')}</b><small>${m?fmt(m.width,0)+' × '+fmt(m.height,0)+' mm':s.status=='hata'?t('err'):t('proc')}</small></div>`}).join('')}
-function renderList(){renderSon();const rows=LIST.map(s=>({name:s.meta.name,customer:s.meta.customer,material:s.meta.material,thickness:s.meta.thickness,s}));
+function renderList(){renderSon();yedekBar();const rows=LIST.map(s=>({name:s.meta.name,customer:s.meta.customer,material:s.meta.material,thickness:s.meta.thickness,s}));
  $('arf').innerHTML=arsivFiltre(rows,esc);
  $('list').innerHTML=arsivSuz(rows,$('q').value).map(G=>arsivGrupBas(G.g&&esc(G.g),G.items.length)+G.items.map(({s})=>{
   const st=s.status=='hazir'?`<span class="chip ok">${t('ready')}</span>`:s.status=='hata'?`<span class="chip err">${t('err')}</span>`:`<span class="chip run">${t('proc')}</span>`;
@@ -340,15 +427,16 @@ async function newScan(f,mo){if(!f)return;$('cam').value='';$('gal').value='';if
 async function newBurst(files){const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),status:'isleniyor',photo:files[0],burst:files,
   meta:{name:'',customer:'',material:'',qty:1,board:CFG.board,thickness:CFG.thickness,tol:null,complete:'auto',scale:1,rot:0,mirror:false,removed:[]}};
  await dbPut(o);LIST.unshift(o);renderList();openDet(o.id);analyze(o)}
-let AN=null;async function analyze(o){o.status='isleniyor';o.error=null;o.step='cerceve';AN=o;await dbPut(o);if(CUR&&CUR.id==o.id)showView();
- try{const opts={board:o.meta.board,thickness:o.meta.thickness,tol:o.meta.tol,complete:o.meta.complete,paper:paperOf(o.meta.board),golge:!!o.meta.golge,kenar:!!o.meta.kenar,altpiksel:!!o.meta.altpiksel,delik:!!o.meta.delik,renk:o.meta.renk!==false};let r;
+let AN=null;async function analyze(o){let T0=performance.now();o.status='isleniyor';o.error=null;o.step='cerceve';AN=o;await dbPut(o);if(CUR&&CUR.id==o.id)showView();
+ try{const opts={board:o.meta.board,thickness:o.meta.thickness,tol:o.meta.tol,complete:o.meta.complete,paper:paperOf(o.meta.board),golge:!!o.meta.golge,kenar:!!o.meta.kenar,altpiksel:!!o.meta.altpiksel,delik:!!o.meta.delik,renk:o.meta.renk!==false,onizleme:CFG.onizleme!==false};T0=performance.now();let r;
   if(o.burst&&o.burst.length>1){const fr=[];for(const b of o.burst)fr.push(new Uint8Array(await b.arrayBuffer()));
    r=await call('burst',{frames:fr,opts},fr.map(x=>x.buffer));o.photo=new Blob([r.photo],{type:'image/jpeg'})}
   else{const bytes=new Uint8Array(await o.photo.arrayBuffer());const bytes2=o.photo2&&o.meta.cift!==false?new Uint8Array(await o.photo2.arrayBuffer()):null;r=await call('analyze',{bytes,bytes2,opts},bytes2?[bytes.buffer,bytes2.buffer]:[bytes.buffer])}
   o.result=r.result;o.overlay=new Blob([r.overlay],{type:'image/jpeg'});o.thumb=new Blob([r.thumb],{type:'image/jpeg'});o.rev=(o.rev||0)+1;
-  o.meta.removed=[];o.final=await call('finalize',{result:o.result,meta:o.meta});o.status='hazir'}
- catch(e){o.status='hata';o.error=e.message;o.diag=null;if(!(o.burst&&o.burst.length>1)&&o.photo)try{o.diag=await call('diagnose',{bytes:new Uint8Array(await o.photo.arrayBuffer()),opts:{board:o.meta.board,paper:paperOf(o.meta.board)}})}catch(_){}}
- await dbPut(o);await loadList();if(CUR&&CUR.id==o.id){CUR=o;showView();renderMeas()}}
+  o.meta.removed=[];const T1=performance.now();o.final=await call('finalize',{result:o.result,meta:o.meta});o.status='hazir';
+  gunlukEkle({tur:o.burst&&o.burst.length>1?'seri':'tek',ok:true,sn:(performance.now()-T0)/1000,son:(performance.now()-T1)/1000,sure:r.result.sure,bellek:r.result.bellek,mp:r.result.mp})}
+ catch(e){gunlukEkle({tur:'tek',ok:false,sn:(performance.now()-T0)/1000,hata:e.message});o.status='hata';o.error=e.message;o.diag=null;if(!(o.burst&&o.burst.length>1)&&o.photo)try{o.diag=await call('diagnose',{bytes:new Uint8Array(await o.photo.arrayBuffer()),opts:{board:o.meta.board,paper:paperOf(o.meta.board)}})}catch(_){}}
+ if(PREV&&PREV.id==o.id)PREV=null;await dbPut(o);await loadList();if(CUR&&CUR.id==o.id){CUR=o;showView();renderMeas()}depoKalici()}
 
 // ---------- detay
 function openDet(id){CUR=LIST.find(s=>s.id==id);if(!CUR)return;SEL=null;VB=null;$('det').style.display='block';$('det').scrollTop=0;history.pushState({d:1},'');
@@ -358,7 +446,7 @@ function closeDet(){$('det').style.display='none';CUR=null;renderList()}
 window.onpopstate=()=>{if($('det').style.display=='block')closeDet()};
 function setView(v){VIEW=v;SEL=null;$('kpan').style.display='none';document.querySelectorAll('#vseg button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));showView()}
 function showView(){const o=CUR;if(!o)return;const busy=o.status=='isleniyor';$('busy').style.display=busy?'flex':'none';
- $('busyT').textContent=ENG_OK?t('proc')+(o.kind=='3d'?' (3D: 20-90 sn)':''):t('waitEng');$('busyS').innerHTML=busy&&o.kind!='3d'?adimSerit(ENG_OK?o.step||'cerceve':'foto'):'';$('vt').style.display=VIEW=='draw'&&!busy?'flex':'none';
+ $('busyT').textContent=ENG_OK?t('proc')+(o.kind=='3d'?' (3D: 20-90 sn)':''):t('waitEng');const pv=busy&&PREV&&PREV.id==o.id?PREV:null;$('busyP').style.display=pv?'block':'none';$('busy').classList.toggle('pv',!!pv);if(pv&&$('busyP').src!=pv.src)$('busyP').src=pv.src;$('busyM').style.display=pv&&pv.m.w?'block':'none';if(pv&&pv.m.w)$('busyM').innerHTML='≈ '+fmt(pv.m.w,0)+' × '+fmt(pv.m.h,0)+' mm <small style="font-weight:500;color:var(--mut)">· hızlı önizleme, kesinleşiyor…</small>';$('busyS').innerHTML=busy&&o.kind!='3d'?adimSerit(ENG_OK?o.step||'cerceve':'foto'):'';$('vt').style.display=VIEW=='draw'&&!busy?'flex':'none';
  $('tabSide').style.display=o.side?'':'none';$('ph').style.touchAction=VIEW=='check'?'none':'';
  const ph=$('ph'),svg=$('svg'),v3=$('v3d');svg.style.display='none';ph.style.display='none';v3.style.display='none';
  const ok=o.status=='hazir'&&o.final&&o.final.measure;
@@ -479,7 +567,7 @@ async function repSend(){const F=repFeats(),truth=[];
  document.querySelectorAll('#repRows .rrow').forEach(r=>{const f=F[+r.querySelector('select').value],v=parseFloat((r.querySelector('input').value||'').replace(',','.'));if(v>0)truth.push({feature:f[0],measured:f[1],real:v,label:f[2]})});
  if(!truth.length&&!$('repNote').value.trim()){toast(t('rep_empty'));return}
  try{const photo=new Uint8Array(await CUR.photo.arrayBuffer()),ov=CUR.overlay?new Uint8Array(await CUR.overlay.arrayBuffer()):null;
-  const info={truth,note:$('repNote').value,app:'telefon',version:APPV,board:CUR.meta.board,thickness:CUR.meta.thickness,paper:paperOf(CUR.meta.board),ua:navigator.userAgent};
+  const info={truth,note:$('repNote').value,app:'telefon',version:APPV,board:CUR.meta.board,thickness:CUR.meta.thickness,paper:paperOf(CUR.meta.board),ua:navigator.userAgent,cihaz:CIHAZ,gunluk:GUN().slice(-20)};
   const z=await call('report',{photo,overlay:ov,result:CUR.result,meta:CUR.meta,info});
   const f=new File([z],'rapor_'+fname('zip'),{type:'application/zip'});closeS();
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:f.name,text:'İMAJ TARAYICI hata raporu'});else dlFile(f)}
@@ -542,11 +630,12 @@ async function delScan(){if(!CUR||!confirm('Silinsin mi? / Delete?'))return;awai
 function fname(ext){const m=CUR.meta,tr={'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','Ç':'C','Ğ':'G','İ':'I','Ö':'O','Ş':'S','Ü':'U'};
  let n=[m.customer,m.name||'parca',m.material,(m.qty>1?m.qty+'adet':'')].filter(Boolean).join('_');n=n.replace(/[çğıöşüÇĞİÖŞÜ]/g,c=>tr[c]).replace(/[^\w.-]+/g,'_');return n+'_'+CUR.id.slice(-4)+'.'+ext}
 async function makeFile(fmtK){if(!CUR||CUR.status!='hazir')throw new Error(t('proc'));
- if(fmtK=='stl'){const b=await get3d(CUR);return new File([b],fname('stl'),{type:'model/stl'})}const txt=await call('export',{drawing:CUR.final.drawing,fmt:fmtK=='dxf'?CFG.fmt:fmtK});
- const ext=fmtK=='svg'?'svg':'dxf';return new File([txt],fname(ext),{type:ext=='svg'?'image/svg+xml':'application/dxf'})}
-async function share(k){try{const f=await makeFile(k);if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name})}else dlFile(f)}catch(e){if(e.name!='AbortError')toast('⚠ '+esc(e.message))}}
-async function download(k){try{dlFile(await makeFile(k))}catch(e){toast('⚠ '+esc(e.message))}}
-function dlFile(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast(ic('download',16)+' '+esc(f.name))}
+ if(fmtK=='stl'){const b=await get3d(CUR);return new File([b],fname('stl'),{type:'model/stl'})}const r=await call('export',{drawing:CUR.final.drawing,fmt:fmtK=='dxf'?CFG.fmt:fmtK});
+ const ext=fmtK=='svg'?'svg':'dxf';const f=new File([r.txt],fname(ext),{type:ext=='svg'?'image/svg+xml':'application/dxf'});f.den=r.den;return f}
+function denNot(f){return f&&f.den&&f.den.ok?'<br><small>'+ic('check',13)+' DXF denetlendi: '+f.den.n+' öğe, birebir</small>':''}
+async function share(k){try{const f=await makeFile(k);if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});if(f.den)toast(denNot(f).slice(4),3500)}else dlFile(f)}catch(e){if(e.name!='AbortError')toast('⚠ '+esc(e.message))}}
+async function download(k){try{dlFile(await makeFile(k))}catch(e){gunlukEkle({tur:'disa',ok:false,hata:e.message});toast('⚠ '+esc(e.message),6000)}}
+function dlFile(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast(ic('download',16)+' '+esc(f.name)+denNot(f),4500)}
 async function sharePhoto(){const f=new File([CUR.photo],fname('jpg'),{type:'image/jpeg'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else dlFile(f)}catch(e){}}
 // ---------- 3D tarama: canlı kılavuz + otomatik kare yakalama
 let CAP=null;
@@ -664,10 +753,10 @@ function paperUI(k){const b=BOARDS.find(x=>x.key==k)||BOARDS[0],box=$('paperBox'
  $('paperKey').textContent=b.key;{const d=$('paperBox').querySelector('p');if(d)d.textContent=b.v3?'Yazıcı çerçeveyi biraz küçük/büyük basabilir. Kağıdın üst ve sol kenarındaki iki uzun çizgiyi çentikten çentiğe cetvelle ölçüp yazın. Boş bırakırsanız %100 basıldı kabul edilir.':'Yazıcı çerçeveyi biraz küçük/büyük basabilir. Basılı kağıtta köşedeki büyük noktaların merkezleri arasını cetvelle ölçüp yazın. Boş bırakırsanız %100 basıldı kabul edilir.'}$('px_hint').textContent='('+b.span[0].toFixed(1)+')';$('py_hint').textContent='('+b.span[1].toFixed(1)+')';
  const v=(CFG.paper||{})[b.key]||[];$('s_px').value=v[0]??'';$('s_py').value=v[1]??'';$('s_px').placeholder=b.span[0].toFixed(1);$('s_py').placeholder=b.span[1].toFixed(1)}
 let PKEY=null;
-function openSet(){$('s_lang').value=L;$('s_board').value=CFG.board;paperUI(CFG.board);$('s_thk').value=CFG.thickness;$('s_mode').value=CFG.fmt;$('s_golge').checked=!!CFG.golge;$('s_kenar').checked=!!CFG.kenar;$('s_altpiksel').checked=!!CFG.altpiksel;$('s_delik').checked=!!CFG.delik;$('s_renk').checked=CFG.renk!==false;$('s_cift').checked=!!CFG.cift;$('sSet').style.display='flex'}
+function openSet(){$('s_lang').value=L;$('s_board').value=CFG.board;paperUI(CFG.board);$('s_thk').value=CFG.thickness;$('s_mode').value=CFG.fmt;$('s_golge').checked=!!CFG.golge;$('s_kenar').checked=!!CFG.kenar;$('s_altpiksel').checked=!!CFG.altpiksel;$('s_delik').checked=!!CFG.delik;$('s_renk').checked=CFG.renk!==false;$('s_cift').checked=!!CFG.cift;$('s_oniz').checked=CFG.onizleme!==false;yedekDurum();gunlukCiz();$('sSet').style.display='flex'}
 function saveSet(){if(PKEY){const b=BOARDS.find(x=>x.key==PKEY),x=parseFloat(($('s_px').value+'').replace(',','.')),y=parseFloat(($('s_py').value+'').replace(',','.'));CFG.paper=CFG.paper||{};
   if(x>0&&y>0){const sx=x/b.span[0],sy=y/b.span[1];if(sx<0.85||sx>1.15||sy<0.85||sy>1.15){alert(t('paper_bad'));return}CFG.paper[PKEY]=[x,y]}else delete CFG.paper[PKEY]}
- CFG.board=$('s_board').value;CFG.thickness=+$('s_thk').value||0;CFG.fmt=$('s_mode').value;CFG.golge=$('s_golge').checked;CFG.kenar=$('s_kenar').checked;CFG.altpiksel=$('s_altpiksel').checked;CFG.delik=$('s_delik').checked;CFG.renk=$('s_renk').checked;CFG.cift=$('s_cift').checked;localStorage.setItem('cfg',JSON.stringify(CFG));closeS();toast('✓')}
+ CFG.board=$('s_board').value;CFG.thickness=+$('s_thk').value||0;CFG.fmt=$('s_mode').value;CFG.golge=$('s_golge').checked;CFG.kenar=$('s_kenar').checked;CFG.altpiksel=$('s_altpiksel').checked;CFG.delik=$('s_delik').checked;CFG.renk=$('s_renk').checked;CFG.cift=$('s_cift').checked;CFG.onizleme=$('s_oniz').checked;localStorage.setItem('cfg',JSON.stringify(CFG));closeS();toast('✓')}
 const paperOf=k=>CFG.paper&&Object.keys(CFG.paper).length?CFG.paper:null;
 function openFrames(){$('frList').innerHTML=BOARDS.map(b=>`<div class="mrow"><div><b>${esc(b.name)}</b></div><div style="display:flex;gap:6px">${b.v3?`<a class="btn sm pri" href="cerceve/${b.key}.pdf" download>Yeşil</a><a class="btn sm" href="cerceve/${b.key}_beyaz.pdf" download>Beyaz</a><a class="btn sm" href="cerceve/${b.key}_koyu.pdf" download>Koyu</a>`:b.kind=='kagit'?`<a class="btn sm" href="cerceve/${b.key}.pdf" download>PDF</a><a class="btn sm" href="cerceve/${b.key}_koyu.pdf" download>Koyu</a>`:''}${b.v3?'':`<a class="btn sm" href="cerceve/${b.key}.dxf" download>DXF</a>`}</div></div>`).join('')+`<div class="mrow"><div><b>${t('tp_name')}</b><br><small style="color:var(--mut)">${t('tp_d')}</small></div><div><a class="btn sm" href="cerceve/TEST_T1.dxf" download>DXF</a></div></div>`;$('sFr').style.display='flex'}
 function openMore(){$('sMore').style.display='flex'}
