@@ -1,5 +1,5 @@
 // İMAJ TARAYICI — çevrimdışı önbellek
-const C = "imaj-tarayici-v0.20.0";
+const C = "imaj-tarayici-v0.21.0";
 const SHELL = ["./", "index.html", "worker.js","ortak.js","imaj-logo.png","demo.jpg", "manifest.webmanifest", "ikon.svg", "ikon-192.png", "ikon-512.png"];
 const ENGINE = ["motor.zip", "three.module.js", "three.core.js", "OrbitControls.js", "STLLoader.js", "pyodide/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl", "pyodide/opencv_python-4.11.0.86-cp314-cp314-pyemscripten_2026_0_wasm32.whl", "pyodide/pyodide-lock.json", "pyodide/pyodide.asm.mjs", "pyodide/pyodide.asm.wasm", "pyodide/pyodide.js", "pyodide/pyodide.mjs", "pyodide/python_stdlib.zip", "pyodide/shapely-2.1.2-cp314-cp314-pyemscripten_2026_0_wasm32.whl"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL.concat(ENGINE))).then(() => self.skipWaiting())); });

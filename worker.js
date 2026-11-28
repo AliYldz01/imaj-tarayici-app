@@ -58,6 +58,8 @@ self.onmessage = async (ev) => {
       out = JSON.parse(api.guide(args.buf, args.w, args.h, args.board, JSON.stringify(args.paper || null)));
     } else if (fn === "diagnose") {
       out = JSON.parse(api.diagnose(args.bytes, JSON.stringify(args.opts)));
+    } else if (fn === "karsilastir") {
+      out = JSON.parse(api.karsilastir(JSON.stringify(args.asil), JSON.stringify(args.yeni)));
     } else if (fn === "export") {
       out = { txt: api.export(JSON.stringify(args.drawing), args.fmt), den: args.fmt === "svg" ? null : JSON.parse(api.son_denetim()) };
     }

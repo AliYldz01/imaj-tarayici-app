@@ -96,7 +96,7 @@
       if (Math.hypot(dx, dy) < 1e-6) { dx = 1; dy = 1; }
       const lines = [(hg.n > 1 ? hg.n + '× ' : '') + 'Ø' + fmt(hg.d)];
       if (hg.pcd) lines.push('PCD ' + fmt(hg.pcd.D));
-      callout(c[0], c[1], dx, dy, hg.d / 2, lines, col);
+      callout(c[0], c[1], dx, dy, hg.d / 2, lines, hg.supheli ? '#ff8a3d' : col);  // Y13: şüpheli ölçü turuncu
     });
     (A.radii || []).forEach((rg) => callout(rg.at[0], rg.at[1], rg.dir[0], rg.dir[1], 0, [(rg.n > 1 ? rg.n + '× ' : '') + 'R' + fmt(rg.r)], '#ffb38a'));
     return g;
@@ -315,7 +315,7 @@
   W.deGrup = (C, A) => {
     const s = C.map((c) => ({ d: c.d, dis: c.hole === false })).sort((a, b) => b.d - a.d), G = [];
     s.forEach((c) => { const g = G.find((g) => g.dis === c.dis && Math.abs(g.d - c.d) <= Math.max(0.05, 0.005 * g.d)); if (g) { g.t += c.d; g.n++; g.d = g.t / g.n; } else G.push({ d: c.d, t: c.d, n: 1, dis: c.dis }); });
-    G.forEach((g) => { const a = (A || []).find((a) => a.n === g.n && Math.abs(a.d - g.d) <= Math.max(0.06, 0.006 * g.d)); if (a) { g.d = a.d; if (a.pcd) g.pcd = a.pcd.D; } });
+    G.forEach((g) => { const a = (A || []).find((a) => a.n === g.n && Math.abs(a.d - g.d) <= Math.max(0.06, 0.006 * g.d)); if (a) { g.d = a.d; if (a.pcd) g.pcd = a.pcd.D; if (a.pm) { g.pm = a.pm; g.supheli = a.supheli; } } });
     return G;
   };
   W.profilKart = (meta, esc) => {

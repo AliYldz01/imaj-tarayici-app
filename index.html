@@ -74,6 +74,14 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:var(--pan2);border:1px solid var(--acc);padding:11px 15px;border-radius:12px;display:none;z-index:20;max-width:92vw;width:max-content;text-align:center;overflow-wrap:anywhere}
 .spin{width:44px;height:44px;border:4px solid #ffffff22;border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 10px}@keyframes sp{to{transform:rotate(360deg)}}
 .busy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mut);text-align:center;padding:20px}
+.pmE{font-size:12.5px;font-weight:500;color:var(--mut);margin-left:6px;white-space:nowrap}.pmE.sup{color:var(--acc);font-weight:700}
+.kesimB{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:13px;color:var(--mut)}.kesimB:empty{display:none}.kesimB b{display:block;color:var(--tx);font-size:16px;font-variant-numeric:tabular-nums}
+.ksec{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer}.ksec img{width:64px;height:44px;object-fit:cover;border-radius:8px}.ksec b{display:block}.ksec small{color:var(--mut)}
+.kdur{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;margin:6px 0}.kdur.ok{color:var(--ok)}.kdur.warn{color:var(--warn)}.kdur.bad{color:var(--err)}
+.kbar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:8px 0 4px}.kbar i{display:block;height:100%}
+.ktab{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px;font-variant-numeric:tabular-nums}.ktab td{padding:6px 4px;border-top:1px solid var(--line)}.ktab td:not(:first-child){text-align:right}.ktab .k{color:var(--err);font-weight:700}.ktab .s{color:var(--warn);font-weight:700}
+#karsSvg{width:100%;height:auto;background:#0b0e12;border-radius:12px;margin-top:8px}
+.ystrip{display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px 10px;border:1px dashed var(--acc2);border-radius:12px;font-size:13.5px}.ystrip span{flex:1}.ystrip .btn{padding:7px 10px;min-height:0;flex:none}
 .ybar{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border:1px solid var(--warn);border-radius:12px;font-size:14px}.ybar span{flex:1}.ybar .btn{padding:8px 12px;min-height:0;flex:none}
 .gunl summary{cursor:pointer;list-style:none}.gunl summary small{color:var(--mut);font-weight:500}
 .gr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:13px;margin-top:8px}.gr .b{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line)}.gr .b i{display:block;height:100%}
@@ -199,6 +207,7 @@ details.fixbox>summary b:after{content:" ›";color:var(--mut)}details.fixbox[op
     <input type="number" id="f_thickness" step="0.1" min="0" inputmode="decimal" onchange="reproc();hapUI()" style="display:none;margin-top:8px" placeholder="mm">
     <label data-t="qty">Adet</label>
     <div class="adet"><button onclick="adetD(-1)" aria-label="Azalt">−</button><input type="number" id="f_qty" min="1" value="1" onchange="saveMeta()" inputmode="numeric"><button onclick="adetD(1)" aria-label="Artır">+</button></div>
+    <div id="kesimB" class="kesimB"></div>
     <label data-t="cust">Müşteri</label><input type="text" id="f_customer" onchange="saveMeta();hapUI()">
     <div class="hap sm" id="hCust"></div>
     <label data-t="pname">Parça adı</label><input type="text" id="f_name" onchange="saveMeta()">
@@ -261,10 +270,12 @@ details.fixbox>summary b:after{content:" ›";color:var(--mut)}details.fixbox[op
   <div class="row"><button class="btn" onclick="share('dxf_lines')"><i data-ic="share"></i> DXF (çizgi/yay)</button><button class="btn" onclick="share('svg')"><i data-ic="share"></i> SVG</button></div>
   <div class="row"><button class="btn" onclick="share('stl')"><i data-ic="cube"></i> STL (3D)</button></div>
   <div class="row"><button class="btn" onclick="sharePhoto()"><i data-ic="camera"></i> <span data-t="sendphoto">Fotoğrafı paylaş (bilgisayara)</span></button></div>
+  <div class="row"><button class="btn" onclick="closeS();karsAc()"><i data-ic="fit"></i> Asıl çizimle karşılaştır</button></div>
   <div class="row"><button class="btn" onclick="openReport()"><i data-ic="flag"></i> <span data-t="rep_btn">Ölçü yanlış? Bildir</span></button></div>
   <div class="row" id="mDel"><button class="btn" onclick="closeS();delScan()" style="color:var(--err)"><i data-ic="trash"></i> Parçayı sil</button></div>
   <div class="row"><button class="btn" onclick="closeS()" data-t="close">Kapat</button></div>
 </div></div>
+<div class="sheet" id="sKars"><div class="in" id="karsIn"></div></div>
 <div class="sheet" id="sRep"><div class="in">
   <h3><i data-ic="flag" data-s="20"></i> <span data-t="rep_t">Ölçü yanlış — bildir</span></h3>
   <p style="color:var(--mut);margin-top:0;font-size:14px" data-t="rep_d">Yanlış çıkan ölçüyü seçin, kumpasla ölçtüğünüz gerçek değeri yazın. Foto, sonuç ve değerler tek dosya olur; WhatsApp ile İMAJ'a gönderin. Program bu örnekle eğitilir.</p>
@@ -302,7 +313,7 @@ window.show3d=(buf,key)=>{if(!R3)init3d();if(R3.key===key)return;R3.key=key;cons
  cam.up.set(0,0,1);cam.position.set(c.x+D*0.9,c.y-D*1.3,c.z+D*1.0);ctl.target.copy(c);ctl.update()};
 </script>
 <script>
-const APPV="0.20.0";
+const APPV="0.21.0";
 const BOARDS=[{key:"A4K3",name:"A4 kodlu çerçeve v3 (önerilen)",kind:"kagit",v3:1,span:[250,170]},{key:"A3K3",name:"A3 kodlu çerçeve v3 (önerilen)",kind:"kagit",v3:1,span:[350,250]},{key:"A4",name:"A4 kağıt çerçeve v2 (eski)",kind:"kagit",span:[259,172]},{key:"A3",name:"A3 kağıt çerçeve v2 (eski)",kind:"kagit",span:[378,255]},{key:"A4SAC",name:"A4 sac çerçeve (lazerde kes, 2 mm) — en kesin",kind:"sac"},{key:"A3SAC",name:"A3 sac çerçeve (lazerde kes, 2 mm) — en kesin",kind:"sac"},{key:"MASA1200",name:"Işık masası 1200x800 sac çerçeve",kind:"sac"}];
 const T={en:{burst:"Burst (5 frames)",c_ok:"Ready to cut",c_t:"Cut check",p_found:"parts found",p_d:"Save each part as a separate record and DXF? You can then set name, qty and material per part.",p_btn:"Save parts separately",p_done:"parts saved separately",b_msg:"Hold the phone still",b_sub:"Keep the frame in view · 5 frames will be merged",b_shoot:"Shoot (5 frames)",v_ok:"✓ Setup is accurate",v_warn:"⚠ Please check",v_bad:"✕ Setup error — adjust and retry",v_found:"Test plate recognised",v_mir:"placed upside down",v_worst:"Worst deviation",v_scale:"scale",i_t:"Design intent",i_apply:"Apply",i_on:"corrections applied — DXF uses this (grey dashed = measured)",i_off:"suggested corrections",w_x:"Width",w_y:"Height",rep_btn:"Wrong dimension? Report",rep_t:"Wrong dimension — report",rep_d:"Pick the wrong dimension and type the real value measured with a caliper. Photo, result and values are packed into one file; send it to İMAJ via WhatsApp. The program learns from it.",rep_add:"Add dimension",rep_note:"Note (optional)",rep_send:"Pack and send",rep_empty:"Enter at least one real value or a note",tp_name:"Test plate T1 (setup check)",tp_d:"120 × 80 mm, 2 mm steel. Cut it on the laser, put it in the frame and shoot; the app recognises it and reports accuracy.",paper_t:"Paper scale correction",paper_d:"Printers may print the frame slightly smaller/larger. On the printed sheet, measure between the centres of the big corner dots with a ruler. Leave empty to assume 100%.",paper_x:"Horizontal",paper_y:"Vertical",paper_bad:"These values are too far from expected (±15%). Make sure you measured the right dots.",scan3d:"3D SCAN",scan3d_d:"Thickness + 3D model · the app guides you",finish:"Finish and calculate",t_side:"Side",eng_load:"Preparing the measuring engine… (~25 MB on first launch, then works offline)",eng_ok:"Measuring engine ready ✓ (works offline)",shoot:"TAKE PHOTO",gallery:"Choose from gallery",frames:"Frame",tipt:"Tips for accurate dimensions",tip1:"Keep the checker ring on all four edges of the paper in view.",tip2:"Hold the phone straight above the part, parallel to the table.",tip3:"Turn the light table on; no shadows on the part.",tip4:"No zoom, flash off, tap the screen to focus.",tip5:"Keep the part inside the frame window, not touching the edge.",tip7:"<b>Keep the paper flat:</b> tape its corners to the table. For long use, glue the matte paper to a rigid board; do not use glossy lamination.",archive:"Archive",search:"Search: customer, part…",t_draw:"Drawing",t_check:"Check",t_photo:"Photo",part:"Part info",pname:"Part name",cust:"Customer",mat:"Material",qty:"Qty",thk:"Thickness (mm)",frame:"Frame",gear:"Gear completion",g_auto:"Automatic",g_all:"Equalize teeth",g_off:"Off",smooth:"Smoothing",share:"Share DXF",dl:"Download",settings:"Settings",lang:"Language",defboard:"Default frame",defthk:"Default thickness (mm)",dxfmode:"DXF format",m_poly:"Closed polylines (recommended for CypCut / nesting)",m_ent:"Separate lines and arcs",cancel:"Cancel",ok:"Save",frames_t:"Reference frames",frames_d:"Recommended: <b>v3 Green</b> (colour printer, matte paper). White and Dark are for black-and-white printers. Print at 100% (actual size) and measure the 250 mm top line and 170 mm left line. Old dotted papers still work.",close:"Close",more:"Other outputs",sendphoto:"Share photo (to computer)",
  size:"Size",area:"Area",circles:"Circles / holes",caliper:"Caliper",calq:"Calibration",dots:"dots",proc:"Drawing…",err:"Error",ready:"Ready",acc:"Est. accuracy",gearok:"Gear completed",teeth:"teeth",broken:"broken teeth rebuilt",module:"module",entered:"Enter the real value measured with the caliper (mm):",parts:"parts",waitEng:"Waiting for the engine…",nopart:"No part found"},
@@ -404,6 +415,57 @@ function yedekErtele(){localStorage.setItem('yedekErt',Date.now()+3*864e5);yedek
 function yedekBar(){const b=$('yedekBar');if(!b)return;const T=+localStorage.getItem('yedekT')||0,ilk=LIST.length?Math.min(...LIST.map(o=>o.created)):Date.now(),ert=+localStorage.getItem('yedekErt')||0;
  const goster=LIST.length>=5&&Date.now()-(T||ilk)>7*864e5&&Date.now()>ert;b.style.display=goster?'flex':'none';
  if(goster)$('yedekBarT').innerHTML=T?`Son yedek <b>${gunOnce(T)}</b>`:`Arşiv hiç yedeklenmedi (${LIST.length} parça)`}
+function pmEt(u){return u&&u.pm?`<small class="pmE${u.supheli?' sup':''}" title="Yaklaşık ölçü payı">±${fmt(u.pm,2)}</small>`:''}
+const YOG={'Siyah sac':7.85,'Krom':7.93,'Galvaniz':7.85,'Alüminyum':2.70,'Pirinç':8.50};// g/cm³
+function kesimCiz(){const e=$('kesimB');if(!e)return;const K=CUR&&CUR.final&&CUR.final.kesim,M=CUR&&CUR.final&&CUR.final.measure;if(!K||!M){e.innerHTML='';return}
+ const m=CUR.meta,q=Math.max(1,+m.qty||1),t=+m.thickness||0,y=YOG[m.material];const kg=y&&t?M.area_mm2*t*y/1e6:null;
+ const it=(a,v)=>`<span>${a}<b>${v}</b></span>`;
+ e.innerHTML=it('Kesim boyu',fmt(K.boy_mm*q/1000,2)+' m'+(q>1?` <small style="font-weight:500;color:var(--mut)">(${fmt(K.boy_mm/1000,2)} × ${q})</small>`:''))+it('Delme',K.delme*q)+
+  (kg?it('Ağırlık',fmt(kg*q,kg*q<10?2:1)+' kg'):it('Ağırlık',`<small style="font-weight:500;color:var(--mut)">${y?'kalınlığı seçin':'malzemeyi seçin'}</small>`))}
+
+// ---------- Y29: kesilen parçayı asıl çizimle karşılaştır · Y32: yeni motorla yeniden ölç
+const MOTOR='0.21';let KARS=null;
+function karsAc(){if(!CUR||CUR.status!='hazir'){toast(t('proc'));return}
+ const L2=LIST.filter(o=>o.id!=CUR.id&&o.status=='hazir'&&o.final&&o.final.measure);
+ $('karsIn').innerHTML=`<h3>Asıl çizimi seçin</h3><p style="color:var(--mut);margin-top:0;font-size:14px">Bu çekim (kesilen parça) seçtiğiniz çizimin üstüne oturtulur; kenarlar farka göre yeşil, sarı, kırmızı boyanır.</p>`+
+  (L2.length?L2.slice(0,40).map(o=>{const m=o.final.measure;return`<div class="ksec" onclick="karsYap('${o.id}')"><img src="${blobUrl(o,'thumb')||blobUrl(o,'photo')}" alt=""><span><b>${esc(o.meta.name||'Parça')}${o.meta.customer?' · '+esc(o.meta.customer):''}</b><small>${fmt(m.width,1)} × ${fmt(m.height,1)} mm · ${new Date(o.created).toLocaleDateString(L)}</small></span></div>`}).join(''):'<p>Arşivde karşılaştırılacak başka parça yok.</p>')+
+  `<div class="row"><button class="btn" onclick="closeS()">Kapat</button></div>`;$('sKars').style.display='flex'}
+async function karsYap(refId,eski){const ref=eski||LIST.find(o=>o.id==refId);if(!ref){toast('Asıl çizim arşivde bulunamadı');return}$('karsIn').innerHTML='<h3>Karşılaştırılıyor…</h3><div class="spin" style="margin:30px auto"></div>';$('sKars').style.display='flex';
+ try{const k=await call('karsilastir',{asil:ref.final.drawing,yeni:CUR.final.drawing});KARS={k,asil:ref.final.drawing,ref:eski?null:ref};karsCiz(eski);
+  if(!eski){CUR.meta.kars={ref:ref.id,ad:ref.meta.name||'Parça',durum:k.durum,en_kotu:k.en_kotu,t:Date.now()};await dbPut(CUR)}}
+ catch(e){$('karsIn').innerHTML=`<h3>Karşılaştırılamadı</h3><p>${esc(e.message)}</p><div class="row"><button class="btn" onclick="closeS()">Kapat</button></div>`}}
+const KREN=d=>d<=0.15?'#43d17a':d<=0.4?'#ffc24b':'#ff5a5a';
+function karsSvg(){const {k,asil}=KARS;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;k.parcalar.forEach(p=>p.p.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}));
+ const pad=Math.max(x1-x0,y1-y0)*0.06+3,u=Math.max(x1-x0,y1-y0)/300;let g=`<path d="${asil.contours.map(pathOf).join('')}" fill="none" stroke="#9aa7b5" stroke-opacity=".45" stroke-width="${6*u}"/>`;
+ k.parcalar.forEach(p=>{const P=p.p,D=p.d;for(let i=0;i<P.length;i++){const j=(i+1)%P.length,d=Math.max(D[i],D[j]);g+=`<line x1="${P[i][0]}" y1="${-P[i][1]}" x2="${P[j][0]}" y2="${-P[j][1]}" stroke="${KREN(d)}" stroke-width="${2.2*u}" stroke-linecap="round"/>`}});
+ return`<svg id="karsSvg" viewBox="${x0-pad} ${-y1-pad} ${x1-x0+2*pad} ${y1-y0+2*pad}">${g}</svg>`}
+function karsCiz(eski){const k=KARS.k,O=k.oran,D={ok:['check','Birebir — fark 0,15 mm içinde'],warn:['alert','Küçük farklar var'],bad:['alert',k.eksik?k.eksik+' delik/daire kesimde yok':'Belirgin fark var']}[k.durum];
+ const ft=v=>v==null?'—':(v>0?'+':'')+fmt(v,2),cl=v=>v==null?'k':Math.abs(v)>0.4?'k':Math.abs(v)>0.15?'s':'';
+ $('karsIn').innerHTML=`<h3>${eski?'Eski ↔ yeni ölçüm':'Asıl ↔ kesilen parça'}</h3><small style="color:var(--mut)">${eski?'Gri: eski ölçüm · renkli: yeni motor':'Gri: asıl çizim ('+esc(KARS.ref.meta.name||'Parça')+') · renkli: bu çekim'}${k.ayna?' · ters çevrilmiş':''}</small>`+
+  karsSvg()+`<div class="kdur ${k.durum}">${ic(D[0],20)} ${D[1]}</div>`+
+  `<div class="kbar"><i style="width:${100*O.yesil}%;background:#43d17a"></i><i style="width:${100*O.sari}%;background:#ffc24b"></i><i style="width:${100*O.kirmizi}%;background:#ff5a5a"></i></div>`+
+  `<small style="color:var(--mut)">Kenarın %${fmt(100*O.yesil,0)}'i 0,15 mm içinde · en kötü ${fmt(k.en_kotu,2)} mm</small>`+
+  `<table class="ktab"><tr><td><small>Ölçü</small></td><td><small>${eski?'Eski':'Asıl'}</small></td><td><small>${eski?'Yeni':'Kesilen'}</small></td><td><small>Fark</small></td></tr>`+
+  k.satirlar.slice(0,14).map(s=>`<tr><td>${esc(s.ad)}</td><td>${fmt(s.asil,2)}</td><td>${s.yeni==null?'yok':fmt(s.yeni,2)}</td><td class="${cl(s.fark)}">${ft(s.fark)}</td></tr>`).join('')+`</table>`+
+  (eski?`<div class="row"><button class="btn" onclick="eskiyeDon()">Eskiyi geri al</button><button class="btn pri" onclick="closeS();toast('✓ Yeni ölçüm tutuldu')">Yeniyi tut</button></div>`
+   :`<div class="row"><button class="btn" onclick="karsPaylas()"><i data-ic="share"></i> Görüntüyü paylaş</button><button class="btn" onclick="closeS()">Kapat</button></div>`)}
+async function karsPaylas(){try{const k=KARS.k,svg=$('karsSvg'),vb=svg.viewBox.baseVal,W=1400,H=Math.round(W*vb.height/vb.width)+260;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#0b0e12';x.fillRect(0,0,W,H);
+ const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+(H-260)+'"'));await img.decode();x.drawImage(img,0,0);
+ x.fillStyle='#fff';x.font='bold 40px system-ui';x.fillText('İMAJ TARAYICI · kesim kontrolü',30,H-190);x.font='32px system-ui';x.fillStyle=KREN(k.durum=='ok'?0:k.durum=='warn'?0.3:1);
+ x.fillText(`${k.durum=='ok'?'Birebir':k.durum=='warn'?'Küçük farklar':'Belirgin fark'} · kenarın %${Math.round(100*k.oran.yesil)}'i 0,15 mm içinde · en kötü ${fmt(k.en_kotu,2)} mm`,30,H-130);
+ x.fillStyle='#9aa7b5';x.font='28px system-ui';x.fillText((KARS.ref.meta.name||'Parça')+' · '+new Date().toLocaleDateString(L)+' · www.imajfiberlazer.com',30,H-70);
+ const b=await new Promise(r=>c.toBlob(r,'image/png')),f=new File([b],'kesim_kontrol_'+fname('png'),{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else dlFile(f)}catch(e){if(e.name!='AbortError')toast('⚠ '+esc(e.message))}}
+let ESKI=null;
+async function yeniMotor(){if(!CUR||CUR.status!='hazir')return;ESKI={id:CUR.id,result:CUR.result,final:CUR.final,overlay:CUR.overlay,thumb:CUR.thumb,meta:JSON.parse(JSON.stringify(CUR.meta))};
+ const o=CUR;await analyze(o);if(o.status!='hazir'){toast('⚠ Yeni motorla ölçülemedi');return}if(CUR&&CUR.id==o.id)await karsYap(null,{final:ESKI.final})}
+async function eskiyeDon(){if(!ESKI||!CUR||CUR.id!=ESKI.id)return;Object.assign(CUR,{result:ESKI.result,final:ESKI.final,overlay:ESKI.overlay,thumb:ESKI.thumb,meta:ESKI.meta});CUR.meta.motorRed=MOTOR;CUR.rev=(CUR.rev||0)+1;
+ await dbPut(CUR);closeS();VB=null;showView();renderMeas();loadList();toast('Eski ölçüm geri alındı')}
+function karsOzet(o){const k=o.meta&&o.meta.kars;if(!k)return'';const c={ok:'var(--ok)',warn:'var(--warn)',bad:'var(--err)'}[k.durum];
+ return`<div class="ystrip" style="border-color:${c}">${ic(k.durum=='ok'?'check':'alert',16)}<span>Kesim kontrolü (${esc(k.ad)}): en kötü ${fmt(k.en_kotu,2)} mm</span><button class="btn sm" onclick="karsYap('${k.ref}')">Göster</button></div>`}
+function motorSerit(o){if(!o||o.status!='hazir'||!o.photo||o.kind=='3d'||(o.burst&&o.burst.length>1)||!o.result)return'';const m=o.result.motor;if(m==MOTOR||o.meta.motorRed==MOTOR)return'';
+ return`<div class="ystrip">${ic('sparkle',16)}<span>Bu parça ${m?m+' motoruyla':'eski motorla'} ölçüldü</span><button class="btn sm" onclick="yeniMotor()">Yeni motorla ölç</button></div>`}
 async function loadList(){LIST=(await dbAll()).sort((a,b)=>b.created-a.created);renderList()}
 function blobUrl(o,k){if(!o[k])return'';const key=o.id+k+(o.rev||0);if(!URLS[key])URLS[key]=URL.createObjectURL(o[k]);return URLS[key]}
 function hTab(k){document.querySelectorAll('#tbar button[data-h]').forEach(b=>b.classList.toggle('on',b.dataset.h==k));$('hTara').style.display=k=='tara'?'':'none';$('hArsiv').style.display=k=='arsiv'?'':'none';window.scrollTo(0,0);if(k=='arsiv')renderList()}
@@ -498,7 +560,7 @@ function fitV(){VB=null;drawSvg()}
  s.addEventListener('pointerup',up);s.addEventListener('pointercancel',up);
  s.addEventListener('wheel',e=>{if(!VB)return;e.preventDefault();const k=e.deltaY>0?1.15:1/1.15,w=toW(e.clientX,e.clientY);VB.x=w[0]-(w[0]-VB.x)*k;VB.y=w[1]-(w[1]-VB.y)*k;VB.w*=k;VB.h*=k;drawSvg()},{passive:false})})();
 // ölçüler
-function renderMeas(){const o=CUR,box=$('meas'),top=$('measTop'),dz=$('measDz');if(!o){box.innerHTML=top.innerHTML=dz.innerHTML='';return}
+function renderMeas(){kesimCiz();const o=CUR,box=$('meas'),top=$('measTop'),dz=$('measDz');if(!o){box.innerHTML=top.innerHTML=dz.innerHTML='';return}
  fixCount();
  if(o.status=='hata'){top.innerHTML=(o.step?adimSerit(o.step,true):'')+cozumKart(o.diag,o.error,esc,'closeDet();startFoto()');box.innerHTML=dz.innerHTML='';return}
  if(o.status!='hazir'){box.innerHTML=top.innerHTML=dz.innerHTML='';return}
@@ -512,7 +574,7 @@ function renderMeas(){const o=CUR,box=$('meas'),top=$('measTop'),dz=$('measDz');
  if(o.kind=='3d')h+=M3.kind=='3d'?`<div class="mrow"><span>Yükseklik (3D, yaklaşık)</span><b>${fmt(M3.height)} <span class="u">mm</span></b></div>`:`<div class="mrow"><span>KALINLIK (ölçülen)</span><b style="color:var(--ok);font-size:18px">${M3.thickness!=null?fmt(M3.thickness)+' mm':'—'}</b></div><div class="mrow"><span>Kareler</span><b>${M3.n_views} (üst ${M3.n_top}, yan ${M3.n_side})</b></div>`;
  // dış ölçüler + delikler: çizimdeki gibi gruplu, her grupta tek kumpas
  h+=`<p class="ttl">Dış ölçü</p><div class="mrow"><span>Genişlik</span><b style="flex:1">${fmt(M.width)} <span class="u">mm</span></b><button class="btn sm" onclick="caliper(${M.width},'w')">${ic('ruler',16)} ${t('caliper')}</button></div><div class="mrow"><span>Yükseklik</span><b style="flex:1">${fmt(M.height)} <span class="u">mm</span></b><button class="btn sm" onclick="caliper(${M.height},'h')">${ic('ruler',16)} ${t('caliper')}</button></div>`;
- if(M.circles.length){h+=`<p class="ttl">${t('circles')}</p>`;deGrup(M.circles,(o.final.annot||{}).holes||[]).forEach(g=>h+=`<div class="mrow"><span class="dn">${g.n>1?g.n+' ×':''}</span><b style="flex:1">Ø ${fmt(g.d)} <span class="u">mm</span>${g.pcd?` <small class="pcd">PCD ${fmt(g.pcd,1)}</small>`:''}${g.dis?` <small class="pcd">dış</small>`:''}</b><button class="btn sm" onclick="caliper(${g.d},'d')">${ic('ruler',16)} ${t('caliper')}</button></div>`)}
+ if(M.circles.length){h+=`<p class="ttl">${t('circles')}</p>`;deGrup(M.circles,(o.final.annot||{}).holes||[]).forEach(g=>h+=`<div class="mrow"><span class="dn">${g.n>1?g.n+' ×':''}</span><b style="flex:1">Ø ${fmt(g.d)} <span class="u">mm</span>${g.pcd?` <small class="pcd">PCD ${fmt(g.pcd,1)}</small>`:''}${g.dis?` <small class="pcd">dış</small>`:''}${pmEt(g)}</b><button class="btn sm" onclick="caliper(${g.d},'d')">${ic('ruler',16)} ${t('caliper')}</button></div>`)}
  h+=cutCard(o.final.cutcheck,o.meta.thickness);
  (R.completions||[]).forEach(g=>h+=`<div class="good">${ic('gear',16)} ${t('gearok')}: ${g.z} ${t('teeth')}, ${t('module')} ≈ ${fmt(g.module,2)}${g.broken.length?`<br>${g.broken.length} ${t('broken')}`:''}</div>`);
  const acc=Math.max(0.05,R.calib.rms_mm*2+0.6/R.info.px_per_mm);
@@ -521,12 +583,12 @@ function renderMeas(){const o=CUR,box=$('meas'),top=$('measTop'),dz=$('measDz');
  if(M.n_parts>1)h+=`<div class="mrow"><span>${t('parts')}</span><b>${M.n_parts}</b></div>`;
  if(o.meta.scale&&o.meta.scale!=1)h+=`<div class="mrow"><span>${t('caliper')}</span><b>× ${o.meta.scale.toFixed(5)} <a href="#" onclick="edit({scale:1});return false" style="color:var(--acc2)">${ic('undo',15)}</a></b></div>`;
  hd+=profilKart(o.meta,esc)+dzCard(o.final,o.meta)+intentCard(o.final.intent,o.meta.intent)+partsCard(o.final.parts);
- top.innerHTML=ht;box.innerHTML=h;dz.innerHTML=hd||'';
+ top.innerHTML=ht+motorSerit(o)+karsOzet(o);box.innerHTML=h;dz.innerHTML=hd||'';
  const n=(o.meta.duzlestir?1:0)+(o.meta.intent?1:0);$('duzN').textContent=n?'· '+n:''}
 function hapMat(b){$('f_material').value=b.textContent;hapUI();saveMeta()}
 function hapThk(b){const v=b.dataset.v;if(v=='x'){const i=$('f_thickness');i.style.display='';i.focus();return}$('f_thickness').value=v;hapUI();reproc()}
 function adetD(d){const i=$('f_qty');i.value=Math.max(1,(parseInt(i.value)||1)+d);saveMeta()}
-function hapUI(){const m=$('f_material').value,th=parseFloat($('f_thickness').value);document.querySelectorAll('#hMat button').forEach(b=>b.classList.toggle('on',b.textContent==m));
+function hapUI(){setTimeout(kesimCiz,0);const m=$('f_material').value,th=parseFloat($('f_thickness').value);document.querySelectorAll('#hMat button').forEach(b=>b.classList.toggle('on',b.textContent==m));
  let hit=false;document.querySelectorAll('#hThk button').forEach(b=>{const on=b.dataset.v!='x'&&+b.dataset.v===th;hit=hit||on;b.classList.toggle('on',on)});
  const x=document.querySelector('#hThk [data-v="x"]');x.classList.toggle('on',!hit&&th>0);x.textContent=!hit&&th>0?String(th).replace('.',',')+' mm':'Diğer…';$('f_thickness').style.display=!hit&&th>0?'':'none';
  const cur=$('f_customer').value,C=[];LIST.slice().sort((a,b)=>b.created-a.created).forEach(x=>{const c=x.meta.customer;if(c&&!C.includes(c))C.push(c)});
@@ -597,7 +659,7 @@ function openOlc(k,dim){const F=CUR.final,M=F.measure,C=F.drawing.contours,ids=F
  if(k!==null&&k!==undefined){const c=C[k],e=c.entities,circ=e.length==1&&e[0].type=='circle';
   if(circ){const d=2*e[0].r,grp=[];C.forEach((x,j)=>{const y=x.entities;if(y.length==1&&y[0].type=='circle'&&x.hole==c.hole&&Math.abs(2*y[0].r-d)<=Math.max(0.05,0.005*d))grp.push(ids[j])});
    const sd=stdD(d),oz=cap[ids[k]]!=null;OLC={grp,one:[ids[k]]};
-   h+=`<div class="olcS">${c.hole?'Delik':'Dış daire'}${grp.length>1?` · aynı ${grp.length} delikten biri`:''}${oz?' · elle düzeltildi':''}</div><div class="olcV">Ø ${fmt(d)} <small>mm</small></div>`;
+   h+=`<div class="olcS">${c.hole?'Delik':'Dış daire'}${grp.length>1?` · aynı ${grp.length} delikten biri`:''}${oz?' · elle düzeltildi':''}</div><div class="olcV">Ø ${fmt(d)} <small>mm</small>${pmEt((F.belirsizlik||[])[k])}</div>${(()=>{const u=(F.belirsizlik||[])[k];return u&&u.supheli?`<div class="olcN" style="color:var(--acc)">${ic('alert',14)} ${esc(u.neden||'payı geniş')}: kumpasla bakın.</div>`:''})()}`;
    h+=`<div class="hap sm">${sd?`<button onclick="olcCap(${sd})">Standart: Ø ${fmt(sd,sd%1?1:0)}</button>`:''}${oz?`<button onclick="olcCap(null)">Ölçülene dön</button>`:''}</div>`;
    if(grp.length>1)h+=`<div class="seg" style="margin:12px 0 0"><button class="on" data-s="grp" onclick="olcKap(this)">Aynı ${grp.length} delik</button><button data-s="one" onclick="olcKap(this)">Yalnız bu</button></div>`;
    h+=`<label>Kumpasla ölçtüğünüz değer</label>${inp('d',d)}<div class="row" style="margin-top:10px"><button class="btn pri" onclick="olcCap()">Deliği düzelt</button><button class="btn" onclick="olcKumpas()">Bütün çizimi ölçekle</button></div>
