@@ -218,24 +218,31 @@
 
 
   // ---------- K5: ilk kullanım turu (4 ekran) + demo
+  // v3 kağıt: kenarda 2 sıra satranç halkası, ortası yeşil, üstte 250 mm ölçü çizgisi
   const kagit = (inner, rot) => {
     let m = '';
-    for (let i = 0; i < 9; i++) m += `<rect x="${44 + i * 18}" y="22" width="9" height="9"/><rect x="${44 + i * 18}" y="119" width="9" height="9"/>`;
-    for (let j = 1; j < 5; j++) m += `<rect x="44" y="${22 + j * 19.4}" width="9" height="9"/><rect x="188" y="${22 + j * 19.4}" width="9" height="9"/>`;
-    return `<g transform="rotate(${rot || 0} 120 75)"><rect x="36" y="14" width="168" height="122" rx="4" fill="#f4f4f2"/><g fill="#1c2026">${m}</g>${inner || ''}</g>`;
+    const q = 7.6, X0 = 42, Y0 = 26, nx = 21, ny = 14;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      if (!(i < 2 || j < 2 || i >= nx - 2 || j >= ny - 2) || (i + j) % 2) continue;
+      m += `<rect x="${(X0 + i * q).toFixed(1)}" y="${(Y0 + j * q).toFixed(1)}" width="${q}" height="${q}"/>`;
+    }
+    const gx = X0 + 2 * q, gy = Y0 + 2 * q, gw = (nx - 4) * q, gh = (ny - 4) * q;
+    return `<g transform="rotate(${rot || 0} 120 75)"><rect x="34" y="12" width="172" height="134" rx="4" fill="#f4f4f2"/>` +
+      `<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="#39b54a"/><g fill="#1c2026">${m}</g>` +
+      `<path d="M52 19H188M52 16v6M188 16v6" stroke="#ff6a2b" stroke-width="1.6"/>${inner || ''}</g>`;
   };
-  const parca = '<circle cx="98" cy="75" r="30" fill="#ff6a2b"/><circle cx="98" cy="75" r="10" fill="#f4f4f2"/>' +
-    [0, 60, 120, 180, 240, 300].map((a) => `<circle cx="${98 + 21 * Math.cos(a * Math.PI / 180)}" cy="${75 + 21 * Math.sin(a * Math.PI / 180)}" r="3" fill="#f4f4f2"/>`).join('') +
-    '<rect x="138" y="54" width="40" height="42" rx="5" fill="#ff6a2b"/><circle cx="158" cy="75" r="8" fill="#f4f4f2"/>';
+  const parca = '<circle cx="98" cy="75" r="30" fill="#ff6a2b"/><circle cx="98" cy="75" r="10" fill="#39b54a"/>' +
+    [0, 60, 120, 180, 240, 300].map((a) => `<circle cx="${98 + 21 * Math.cos(a * Math.PI / 180)}" cy="${75 + 21 * Math.sin(a * Math.PI / 180)}" r="3" fill="#39b54a"/>`).join('') +
+    '<rect x="138" y="54" width="40" height="42" rx="5" fill="#ff6a2b"/><circle cx="158" cy="75" r="8" fill="#39b54a"/>';
   const TUR = [
-    { t: 'Çerçeveyi hazırlayın', p: 'Çerçeveyi A4 kağıda <b>%100 (gerçek boyut)</b> basın ya da lazerde saçtan kesin. Bir kez yapılır; köşedeki 100 mm çizgisini cetvelle kontrol edin.',
-      s: kagit('<g transform="translate(150 96)"><rect x="0" y="0" width="44" height="30" rx="5" fill="#2b3440"/><rect x="8" y="-10" width="28" height="12" fill="#f4f4f2"/><circle cx="36" cy="9" r="3" fill="#43d17a"/></g>', -4), b: 'frame', bt: 'Çerçeveyi indir' },
-    { t: 'Parçayı ortaya koyun', p: 'Parçayı çerçevenin içine, kenarlardaki işaretlere değmeden koyun. Parlak (galvaniz, krom) parçalar için <b>koyu zeminli</b> çerçeveyi kullanın.',
+    { t: 'Yeşil kağıdı basın', p: 'Çerçeve listesinden <b>v3 Yeşil</b> kağıdı <b>%100 (gerçek boyut)</b> basın; mat kağıt en iyisi. Bir kez yapılır: üstteki turuncu çizgi çentikten çentiğe <b>250 mm</b> olmalı.',
+      s: kagit('<g transform="translate(150 96)"><rect x="0" y="0" width="44" height="30" rx="5" fill="#2b3440"/><rect x="8" y="-10" width="28" height="12" fill="#f4f4f2"/><circle cx="36" cy="9" r="3" fill="#43d17a"/></g>', -4), b: 'frame', bt: 'Kağıdı indir' },
+    { t: 'Parçayı yeşil alana koyun', p: 'Parçayı yeşil alanın içine, satranç halkasına değmeden koyun. Yeşil zemin gölgeyi parçadan ayırır; parlak (galvaniz, krom) parça için ayrı kağıt gerekmez.',
       s: kagit(parca, -4) },
-    { t: 'Tam üstten çekin', p: '<b>FOTOĞRAF ÇEK</b>’e basın. Asistan bulduğu işaretleri yeşil halkayla gösterir; eksik kenar, parlama ya da bulanıklık varsa söyler. Hazır olunca <b>siz</b> çekersiniz.',
-      s: kagit(parca, -4) + '<g fill="none" stroke="#43d17a" stroke-width="2.4">' + [[48, 26], [192, 26], [48, 124], [192, 124], [120, 26], [120, 124]].map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="8"/>`).join('') + '</g><rect x="22" y="4" width="196" height="142" rx="14" fill="none" stroke="#9aa7b5" stroke-width="3" stroke-dasharray="10 6"/>' },
-    { t: 'Kontrol edin, kesime gönderin', p: 'Yeşil <b>KESİME HAZIR</b> görünce <b>Kesime gönder</b>’e basın. Bir ölçü şüpheliyse çizimde deliğe dokunup kumpas değerini yazın; program ölçeği düzeltir.',
-      s: '<rect x="20" y="10" width="200" height="130" rx="10" fill="#0b0e12"/><g transform="translate(14 8)">' + parca.replace(/#f4f4f2/g, '#0b0e12').replace(/fill="#ff6a2b"/g, 'fill="#ff6a2b33" stroke="#ff6a2b" stroke-width="2"') + '</g><path d="M82 30h96" stroke="#e8edf3" stroke-width="1.5"/><text x="130" y="25" fill="#e8edf3" font-size="10" font-weight="700" text-anchor="middle">150,00 mm</text><rect x="46" y="116" width="148" height="18" rx="9" fill="#43d17a22" stroke="#43d17a"/><text x="120" y="129" fill="#43d17a" font-size="10" font-weight="800" text-anchor="middle">● KESİME HAZIR</text>' },
+    { t: 'Tam üstten çekin', p: '<b>FOTOĞRAF ÇEK</b>’e basın. Asistan kağıdın kenarını yeşil çizgiyle gösterir; altta kadraj, eğim, ışık ve netliği yazar. Hazır olunca telefon kısa titrer, <b>siz</b> çekersiniz.',
+      s: kagit(parca, -4) + '<rect x="40" y="24" width="163" height="110" fill="#43d17a14" stroke="#43d17a" stroke-width="3" transform="rotate(-4 120 75)"/><rect x="22" y="4" width="196" height="142" rx="14" fill="none" stroke="#9aa7b5" stroke-width="3" stroke-dasharray="10 6"/>' },
+    { t: 'Kontrol edin, kesime gönderin', p: 'Yeşil <b>KESİME HAZIR</b> görünce <b>Kesime gönder</b>’e basın. Bir ölçü şüpheliyse çizimde o ölçüye ya da deliğe dokunun; açılan kartta kumpas değerini yazın.',
+      s: '<rect x="20" y="10" width="200" height="130" rx="10" fill="#0b0e12"/><g transform="translate(14 8)">' + parca.replace(/#39b54a/g, '#0b0e12').replace(/fill="#ff6a2b"/g, 'fill="#ff6a2b33" stroke="#ff6a2b" stroke-width="2"') + '</g><path d="M82 30h96" stroke="#e8edf3" stroke-width="1.5"/><text x="130" y="25" fill="#e8edf3" font-size="10" font-weight="700" text-anchor="middle">150,00 mm</text><rect x="46" y="116" width="148" height="18" rx="9" fill="#43d17a22" stroke="#43d17a"/><text x="120" y="129" fill="#43d17a" font-size="10" font-weight="800" text-anchor="middle">● KESİME HAZIR</text>' },
   ];
   W.turAc = (o) => {
     o = o || {};
